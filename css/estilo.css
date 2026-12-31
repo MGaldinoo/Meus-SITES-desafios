@@ -1304,7 +1304,7 @@ textarea {
 
 /* ========== Rodapé e barra da sacola ========== */
 
-.rodape {
+.rodape-loja {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1315,12 +1315,12 @@ textarea {
   color: #000;
 }
 
-.rodape > img {
+.rodape-loja > img {
   width: 96px;
   height: auto;
 }
 
-.rodape p {
+.rodape-loja p {
   display: grid;
 }
 
@@ -1344,7 +1344,7 @@ textarea {
 }
 
 @media (max-width: 700px) {
-  .rodape {
+  .rodape-loja {
     flex-direction: column;
     text-align: center;
   }
@@ -1354,8 +1354,41 @@ textarea {
   }
 }
 
-body[data-tela=cardapio]:has(.barra-sacola:not([hidden])) .rodape {
-  padding-bottom: 110px;
+body[data-tela=cardapio]:has(.barra-sacola:not([hidden])) .credito {
+  padding-bottom: 96px;
+}
+
+.credito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 22px;
+  padding: 10px 16px;
+  background: #000;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.credito a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.credito a:hover {
+  color: var(--laranja-claro);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.credito .icone {
+  width: 19px;
+  height: 19px;
 }
 
 body:is([data-tela=produto], [data-tela=nota]) .rodape {
