@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bella Marmita</title>
+<meta name="claude:search" content="Cardápio digital da Bella Marmita, em português, para pedir marmita online. O cliente vê as fotos e os preços, escolhe feijão e acompanhamentos, junta bebidas e porções na sacola, escolhe Pix, dinheiro, débito ou crédito e gera a notinha em PDF de impressora térmica. Fundo preto com laranja e lista com foto. Também: menu de delivery, comanda, quentinha.">
+<meta name="theme-color" content="#111111">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="icon" href="fotos/logo.webp">
+</head>
+<body>
+<main>
+<section id="v-cardapio">
+  <div class="capa" id="capa"></div>
+  <div class="wrap loja"><img src="fotos/logo.webp" alt=""><h1>Bella Marmita</h1><p id="onde"></p><p id="minimo"></p><p id="fechada" style="color:#000;background:var(--laranja);border-radius:8px;padding:5px 14px;font-weight:600" hidden></p><button class="plain" type="button" id="meu" hidden></button></div>
+  <nav class="nav" aria-label="Categorias"><div class="wrap">
+    <button class="sq" type="button" id="lupa" aria-label="Pesquisar" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
+    <button class="sq" type="button" id="ham" aria-label="Ver categorias" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div id="tabs"></div></div>
+    <div class="wrap" id="busca" style="padding-bottom:10px" hidden><input type="search" id="q" aria-label="Pesquisar no cardápio" placeholder="Pesquisar no cardápio"></div>
+    <div class="wrap" id="menu" hidden></div>
+  </nav>
+  <div class="wrap" id="lista"></div>
+</section>
+
+<section id="v-nota" class="wrap" style="padding-block:28px 60px" hidden><h1 id="nt" style="margin-bottom:16px"></h1>
+  <div class="act" style="margin:0 0 20px"><button class="main" type="button" id="npdf">Abrir PDF</button><button type="button" id="nimp">Imprimir</button></div>
+  <p id="nmsg" class="err" role="status"></p><div class="desk"><div class="paper" id="npaper" tabindex="0" aria-label="Notinha do pedido"></div></div></section>
+<section id="v-produto" hidden><form id="fp" class="prod" novalidate></form></section>
+
+<section id="v-entrega" class="wrap page" hidden>
+  <button class="plain" type="button" onclick="location.hash='cardapio'" style="padding-left:0">Voltar ao cardápio</button>
+  <h1>Entrega e pagamento</h1>
+  <form id="fe" class="cols" novalidate>
+    <div>
+      <h2>Para onde vai</h2>
+      <div class="grid">
+        <label class="f g3" for="nome">Nome<input type="text" id="nome" autocomplete="name" maxlength="60"></label>
+        <label class="f g3" for="cel">Celular<input type="tel" id="cel" autocomplete="tel-national" inputmode="numeric" placeholder="(00) 00000-0000"></label>
+        <label class="f g4" for="end">Endereço<input type="text" id="end" autocomplete="street-address" maxlength="120" placeholder="Rua e bairro"></label>
+        <label class="f g2" for="num">Número<input type="text" id="num" maxlength="20" placeholder="123"></label>
+        <label class="f" for="ref">Ponto de referência<input type="text" id="ref" maxlength="100" placeholder="Ex.: ao lado da padaria"></label>
+      </div>
+      <h2 style="margin-top:34px">Como vai pagar</h2>
+      <div class="chips pays" id="pays"></div>
+      <label class="f" for="troco" id="ltroco" style="margin-top:16px" hidden>Troco para quanto?<input type="text" id="troco" inputmode="decimal" placeholder="Deixe vazio se não precisar"></label>
+      <p class="err" id="e2" role="alert"></p>
+      <div class="act"><button class="main" type="submit">Finalizar pedido</button></div>
+    </div>
+    <div>
+      <h2>Sua sacola</h2>
+      <div id="cart"></div>
+      <div class="act"><button type="button" id="mais">Adicionar mais itens</button></div>
+    </div>
+  </form>
+</section>
+
+<section id="v-pronto" class="wrap page" hidden>
+  <h1 id="ht">Falta só tocar em enviar</h1><p id="etapa" role="status" style="font-size:18px;font-weight:600;color:var(--link);margin-top:8px" hidden></p>
+  <div class="cols">
+    <div>
+      <div id="pix" hidden><h2>Pague no Pix</h2><div id="qr"></div><p id="pixcode"></p><button type="button" id="copypix">Copiar código Pix</button><p id="pixtxt" style="margin-top:10px"></p></div>
+      <h2 id="hc">Envie para a loja</h2>
+      <p id="how" style="margin-top:8px"></p>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+      <button class="full" type="button" id="share" hidden>Mandar o PDF como arquivo</button>
+      <button class="full" type="button" id="pdf" hidden>Baixar notinha em PDF</button>
+      <button class="full" type="button" id="copy">Copiar pedido</button>
+      <p id="msg" role="status"></p>
+      <div class="act"><button class="plain" type="button" id="editar">Corrigir dados</button><button class="plain" type="button" id="novo">Fazer novo pedido</button></div>
+    </div>
+    <div class="desk"><div class="paper" id="paper" tabindex="0" aria-label="Notinha do pedido"></div></div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap" style="border-top:1px solid var(--line);padding-block:24px 110px;color:var(--soft);text-align:center"><p id="fone"></p></div></footer>
+<div id="barra" hidden><button class="main" type="button" id="ver"><span id="bq"></span><span>Ver sacola</span><span id="bt"></span></button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

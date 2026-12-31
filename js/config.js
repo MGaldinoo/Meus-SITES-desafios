@@ -1,0 +1,53 @@
+/* ============ CONFIGURAÇÃO DA LOJA: mude aqui ============ */
+const LOJA = {
+  nome: 'Bella Marmita',
+  local: 'Cajueiro Seco, Jaboatão dos Guararapes - PE',
+  whatsapp: '',          // com 55 e DDD, só números. Ex.: '5581999998888'
+  pixChave: '',          // CPF/CNPJ só números, e-mail, telefone com +55, ou chave aleatória
+  pixNome: 'BELLA MARMITA', // nome do titular da conta, sem acento, até 25 letras
+  pixCidade: 'JABOATAO',    // cidade do titular, sem acento, até 15 letras
+  minimo: 20,            // pedido mínimo em produtos
+  taxaEntrega: 0,        // Ex.: 5 para R$ 5,00
+  papel: 80              // largura da bobina: 80 ou 58 (mm)
+};
+const SRV = window.BELLA; // presente quando o site roda no servidor da loja: painel e robô mandam nos dados
+if (SRV) Object.assign(LOJA, SRV.loja);
+const TALHER = SRV ? LOJA.talher : 1.5;
+// Quando estas listas têm nomes, viram botões de escolha. Vazias, o cliente escreve.
+const FEIJOES = SRV ? LOJA.feijoes : [];          // Ex.: ['Feijão carioca', 'Feijão preto']
+const ACOMPANHAMENTOS = SRV ? LOJA.acompanhamentos : [];  // Ex.: ['Macarrão', 'Farofa', 'Vinagrete']
+const MAX_ACOMP = SRV ? LOJA.maxAcomp : 3;
+const D_MONTA='Marmita com feijão à sua escolha, arroz e até 3 acompanhamentos de sua preferência. Você monta sua combinação e recebe uma refeição preparada com carinho e sabor de comida caseira! ❤️';
+const D_STROG='Strogonoff de frango cremoso, preparado com muito sabor e carinho. Acompanha arroz soltinho e batata palha crocante. Uma deliciosa combinação para o seu almoço! ❤️';
+const D_PARM='Deliciosa parmegiana de frango, preparada com muito sabor.';
+const D_PIRAO='Carne preparada com muito sabor, acompanhada de arroz.';
+// tipo 'monta' = escolhe feijão e acompanhamentos; 'pronta' = prato fechado; vem = o que já acompanha
+const CARDAPIO = SRV ? SRV.cardapio : [
+  {nome:'Marmitex P (390g)', itens:[
+    {id:'p-milanesa', nome:'P FRANGO À MILANESA', preco:25.90, tipo:'monta', desc:D_MONTA},
+    {id:'p-calabresa', nome:'P CALABRESA ACEBOLADA', preco:25.90, tipo:'monta', desc:D_MONTA},
+    {id:'p-strogonoff', nome:'P STROGONOFF DE FRANGO', preco:26.90, tipo:'pronta', vem:['Arroz','Batata palha'], desc:D_STROG},
+    {id:'p-parmegiana', nome:'P PARMEGIANA DE FRANGO', preco:28.90, tipo:'pronta', vem:[], desc:D_PARM},
+    {id:'p-peixe', nome:'P FILÉ DE PEIXE EMPANADO', preco:28.90, tipo:'monta', desc:D_MONTA},
+    {id:'p-pirao', nome:'P PIRÃO DE COSTELA', preco:29.90, tipo:'pronta', vem:['Arroz'], desc:D_PIRAO}]},
+  {nome:'Marmitex M (470g)', itens:[
+    {id:'m-strogonoff', nome:'M STROGONOFF DE FRANGO', preco:33.90, tipo:'pronta', vem:['Arroz','Batata palha'], desc:D_STROG, top:2},
+    {id:'m-parmegiana', nome:'M PARMEGIANA DE FRANGO', preco:32.90, tipo:'pronta', vem:[], desc:D_PARM},
+    {id:'m-calabresa', nome:'M CALABRESA ACEBOLADA', preco:28.90, tipo:'monta', desc:D_MONTA},
+    {id:'m-milanesa', nome:'M FRANGO À MILANESA', preco:28.90, tipo:'monta', desc:D_MONTA},
+    {id:'m-pirao', nome:'M PIRÃO DE COSTELA', preco:33.90, tipo:'pronta', vem:['Arroz'], desc:D_PIRAO},
+    {id:'m-peixe', nome:'M FILÉ DE PEIXE EMPANADO', preco:32.90, tipo:'monta', desc:D_MONTA, top:1}]},
+  {nome:'Porção Extra', itens:[
+    {id:'arroz', nome:'Arroz', preco:8},{id:'macarrao', nome:'Macarrão', preco:10},{id:'pure', nome:'Purê de batata', preco:9},
+    {id:'feijao', nome:'Feijão', preco:12, tipo:'feijao'},{id:'palha', nome:'Batata Palha', preco:5},{id:'fritas', nome:'Batata Frita 150g', preco:17},{id:'ovo', nome:'Ovo frito (1 uni)', preco:4}]},
+  {nome:'Bebidas', itens:[
+    {id:'coca', nome:'COCA-COLA 350ml', preco:10.50},{id:'zero', nome:'Coca-Cola Zero LT 350ml', preco:10.90},{id:'sprite', nome:'Sprite Limão SA LT 350ml', preco:9.99}]},
+  {nome:'Sobremesa', itens:[{id:'mousse', nome:'Mousse de Limão 75g', preco:5.90}]}
+];
+const PAGAMENTOS = [
+  {id:'pix', nome:'Pix', sub:'Paga agora'},
+  {id:'dinheiro', nome:'Dinheiro', sub:'Na entrega'},
+  {id:'debito', nome:'Cartão de débito', sub:'Na entrega'},
+  {id:'credito', nome:'Cartão de crédito', sub:'Na entrega'}
+];
+/* ============ FIM DA CONFIGURAÇÃO ============ */
