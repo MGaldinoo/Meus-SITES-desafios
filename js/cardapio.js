@@ -75,7 +75,12 @@ const Cardapio = (() => {
     alterna('abre-menu', 'painel', abrir);
     $('abre-menu').innerHTML = icone(abrir ? 'fechar' : 'menu');
     $('abre-menu').setAttribute('aria-label', abrir ? 'Fechar o menu de pratos' : 'Abrir o menu de pratos');
-    if (abrir) atualizaSetas();
+    if (!abrir) return;
+
+    atualizaSetas();
+    // se o painel não couber na tela, a página sobe até ele aparecer inteiro
+    const sobra = $('painel').getBoundingClientRect().bottom - innerHeight;
+    if (sobra > 0) scrollBy({ top: sobra, behavior: suave() });
   }
 
   function buscaAberta(abrir) {
