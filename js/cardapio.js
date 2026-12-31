@@ -104,6 +104,7 @@ const Cardapio = (() => {
   function vaiParaCategoria(i) {
     menuAberto(false);
     if ($('campo-busca').value) buscaAberta(false);
+    $('menu').classList.add('grudado'); // mede o menu na altura que ele terá na chegada
     const topo = $('categoria-' + i).getBoundingClientRect().top + scrollY;
     scrollTo({ top: topo - $('menu').offsetHeight, behavior: suave() });
   }
@@ -125,7 +126,8 @@ const Cardapio = (() => {
     abaAtiva = i;
     const abas = [...$('abas').querySelectorAll('button')];
     abas.forEach((aba, n) => aba.setAttribute('aria-current', n === i));
-    $('abas').scrollTo({ left: abas[i].offsetLeft - 40, behavior: suave() });
+    const folga = innerWidth > 700 ? 40 : 0; // no celular a aba da vez encosta na esquerda
+    $('abas').scrollTo({ left: abas[i].offsetLeft - folga, behavior: suave() });
   }
 
   function adiciona(id) {

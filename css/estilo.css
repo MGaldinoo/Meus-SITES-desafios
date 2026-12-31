@@ -733,6 +733,39 @@ textarea {
   }
 }
 
+/* no celular, o menu grudado vira duas linhas: marca e botões em cima, categorias embaixo */
+@media (max-width: 700px) {
+  /* a margem desconta a linha a mais, para a lista não pular quando o menu gruda */
+  .menu.grudado {
+    margin-bottom: -44px;
+  }
+
+  .grudado .menu-linha {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding-block: 7px 7px;
+  }
+
+  .grudado .menu-marca {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .grudado .menu-marca span {
+    display: inline;
+  }
+
+  .grudado #abas {
+    flex: 1 0 100%;
+  }
+
+  .grudado #abas button {
+    min-height: 42px;
+  }
+}
+
 /* painel laranja que abre na horizontal */
 .painel {
   position: absolute;
