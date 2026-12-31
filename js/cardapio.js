@@ -12,7 +12,7 @@ const Cardapio = (() => {
           ${p.desc ? `<p class="descricao">${seguro(p.desc)}</p>` : ''}
           <p class="preco">${temOpcoes(p) ? '<small>a partir de</small> ' : ''}${reais(p.preco)}</p>
         </header>
-        <img src="${FOTO(p.id)}" width="150" height="150" alt="" loading="lazy">
+        <img src="${MINI(p.id)}" width="150" height="150" alt="" loading="lazy">
         <button type="button" class="abre" data-ver="${p.id}" aria-label="Ver ${seguro(p.nome)}"></button>
         <button type="button" class="mais" data-mais="${p.id}" aria-label="Adicionar ${seguro(p.nome)}">+</button>
       </article>
@@ -47,7 +47,7 @@ const Cardapio = (() => {
             ${c.itens.map((p) => `
               <li>
                 <button type="button" data-ver="${p.id}">
-                  <img src="${FOTO(p.id)}" width="112" height="112" alt="" loading="lazy">
+                  <img src="${MINI(p.id)}" width="112" height="112" alt="" loading="lazy">
                   <span>${seguro(p.nome)}</span>
                   <strong>${reais(p.preco)}</strong>
                 </button>

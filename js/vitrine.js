@@ -1,7 +1,7 @@
-// Vitrine: tiras inclinadas, lado a lado. O prato da vez se abre e os outros viram fatias.
+// Vitrine: pilha de fotos em pé. A da frente sai de lado e a de trás assume o lugar.
 
 const Vitrine = (() => {
-  const TEMPO = 5000;
+  const TEMPO = 5000; // o mesmo tempo da linha laranja no css
 
   // junta o P e o M do mesmo prato; os mais vendidos vêm primeiro
   const pratos = TODOS.filter((p) => p.id.startsWith('m-'))
@@ -19,7 +19,7 @@ const Vitrine = (() => {
       .map((prato, i) => `
         <li>
           <button type="button" data-prato="${i}" aria-label="Ver ${seguro(nomeDe(prato))}">
-            <img src="${FOTO(prato.medio.id)}" width="700" height="700" alt="">
+            <img src="${FOTO(prato.medio.id)}" width="1000" height="1000" alt="" decoding="async">
           </button>
         </li>`)
       .join('');
@@ -29,8 +29,11 @@ const Vitrine = (() => {
     atual = proximo;
 
     const prato = pratos[atual];
-    $('prato-lista').querySelectorAll('button').forEach((botao, i) => {
-      botao.setAttribute('aria-current', i === atual);
+    [...$('prato-lista').children].forEach((foto, i) => {
+      const lugar = (i - atual + pratos.length) % pratos.length;
+      foto.dataset.lugar = lugar === pratos.length - 1 ? 'saiu' : lugar;
+      foto.firstElementChild.setAttribute('aria-current', lugar === 0);
+      foto.firstElementChild.tabIndex = lugar < 3 ? 0 : -1;
     });
 
     $('prato-chamada').textContent = prato.medio.top ? `${prato.medio.top}º mais vendido` : 'Feito com carinho';
@@ -50,12 +53,14 @@ const Vitrine = (() => {
   function para() {
     clearInterval(relogio);
     relogio = null;
+    $('prato-lista').classList.remove('rodando');
   }
 
   function roda() {
     para();
     if (pausado || document.hidden || $('v-cardapio').hidden) return;
     relogio = setInterval(() => anda(1), TEMPO);
+    $('prato-lista').classList.add('rodando');
   }
 
   function atualizaPausa() {

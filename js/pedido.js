@@ -16,7 +16,7 @@ const Pedido = (() => {
 
     return `
       <li>
-        <img src="${FOTO(p.id)}" width="84" height="84" alt="">
+        <img src="${MINI(p.id)}" width="84" height="84" alt="">
         <article>
           <h3>${seguro(p.nome)}</h3>
           ${detalhes.length ? `<p>${seguro(detalhes.join(', '))}</p>` : ''}
@@ -50,10 +50,20 @@ const Pedido = (() => {
     salva();
   }
 
+  // esconde ou mostra a barra da sacola; o que foi tocado passa o foco para o outro botão
+  function recolheBarra(recolhe) {
+    $('barra-sacola').classList.toggle('recolhida', recolhe);
+  }
+
+  let quantosAntes = 0;
+
   function desenhaBarra() {
     const quantos = quantidade();
+    if (quantos > quantosAntes) recolheBarra(false); // item novo: a sacola volta a aparecer
+    quantosAntes = quantos;
     $('barra-sacola').hidden = !quantos || $('v-cardapio').hidden;
     $('barra-itens').textContent = quantos + (quantos > 1 ? ' itens' : ' item');
+    $('sobe-itens').textContent = $('barra-itens').textContent;
     $('barra-total').textContent = reais(subtotal());
   }
 
@@ -167,6 +177,8 @@ const Pedido = (() => {
     CAMPOS.forEach((campo) => { $(campo).value = estado.form[campo] || ''; });
 
     $('sacola').onclick = aoTocarNaSacola;
+    $('desce-sacola').onclick = () => { recolheBarra(true); $('sobe-sacola').focus(); };
+    $('sobe-sacola').onclick = () => { recolheBarra(false); $('desce-sacola').focus(); };
     $('form-entrega').addEventListener('input', aoPreencher);
     $('form-entrega').addEventListener('submit', aoFinalizar);
     $('novo-pedido').onclick = recomeca;

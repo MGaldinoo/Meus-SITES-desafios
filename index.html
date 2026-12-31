@@ -21,6 +21,8 @@
       <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
       <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
       <symbol id="i-direita" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+      <symbol id="i-cima" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
       <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
       <symbol id="i-toca" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></symbol>
       <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></symbol>
@@ -87,7 +89,7 @@
       </header>
 
       <section class="vitrine" id="vitrine" aria-label="Pratos da casa" aria-roledescription="carrossel">
-        <ol class="tiras" id="prato-lista"></ol>
+        <ol class="pilha" id="prato-lista"></ol>
         <article class="prato">
           <p class="chamada" id="prato-chamada"></p>
           <h2 id="prato-nome"></h2>
@@ -235,7 +237,11 @@
   </footer>
 
   <aside id="barra-sacola" class="barra-sacola" aria-label="Sacola" hidden>
-    <a class="botao principal" href="#entrega"><span id="barra-itens"></span><span>Ver sacola</span><span id="barra-total"></span></a>
+    <section class="barra-linha">
+      <a class="botao principal" href="#entrega"><span id="barra-itens"></span><span>Ver sacola</span><span id="barra-total"></span></a>
+      <button type="button" class="redondo" id="desce-sacola" aria-label="Esconder a sacola"><svg class="icone"><use href="#i-baixo"/></svg></button>
+    </section>
+    <button type="button" class="principal sobe-sacola" id="sobe-sacola" aria-label="Mostrar a sacola"><svg class="icone"><use href="#i-cima"/></svg><span id="sobe-itens"></span></button>
   </aside>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>

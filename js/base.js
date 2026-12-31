@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 
 const FOTO = (id) => `fotos/${id}.webp`;
+const MINI = (id) => `fotos/mini-${id}.webp`; // a mesma foto, leve, para as listas
 
 const CHAVE_SALVA = 'bella-marmita-2';
 
