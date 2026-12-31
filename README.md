@@ -7,7 +7,7 @@ Site de pedidos em HTML, CSS e JavaScript.
 | `index.html` | Estrutura das telas |
 | `css/estilo.css` | Visual |
 | `js/config.js` | Instagram, WhatsApp, Pix, pratos e preços |
-| `js/vitrine.js` | Roda de pratos do topo |
+| `js/vitrine.js` | Tiras inclinadas com os pratos, no topo |
 | `js/cardapio.js` | Lista, abas, busca e menu horizontal |
 | `js/produto.js` | Tela de um prato |
 | `js/pedido.js` | Sacola, entrega e pagamento |

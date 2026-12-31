@@ -1,4 +1,4 @@
-// Vitrine: os pratos giram em volta do prato principal, como no círculo da logo.
+// Vitrine: tiras inclinadas, lado a lado. O prato da vez se abre e os outros viram fatias.
 
 const Vitrine = (() => {
   const TEMPO = 5000;
@@ -9,7 +9,6 @@ const Vitrine = (() => {
     .sort((a, b) => (a.medio.top || 9) - (b.medio.top || 9));
 
   let atual = 0;
-  let giro = 0;
   let relogio = null;
   let pausado = menosMovimento.matches;
 
@@ -18,29 +17,22 @@ const Vitrine = (() => {
   function desenha() {
     $('prato-lista').innerHTML = pratos
       .map((prato, i) => `
-        <li style="--lugar: ${i / pratos.length}turn">
+        <li>
           <button type="button" data-prato="${i}" aria-label="Ver ${seguro(nomeDe(prato))}">
-            <img src="${FOTO(prato.medio.id)}" width="96" height="96" alt="">
+            <img src="${FOTO(prato.medio.id)}" width="700" height="700" alt="">
           </button>
         </li>`)
       .join('');
   }
 
-  function mostra(proximo, animado = true) {
-    const quantos = pratos.length;
-    let passo = (proximo - atual + quantos) % quantos;
-    if (passo > quantos / 2) passo -= quantos;
-    giro -= passo / quantos;
+  function mostra(proximo) {
     atual = proximo;
 
     const prato = pratos[atual];
-    $('prato-lista').style.setProperty('--giro', giro + 'turn');
     $('prato-lista').querySelectorAll('button').forEach((botao, i) => {
       botao.setAttribute('aria-current', i === atual);
     });
 
-    $('prato-foto').src = FOTO(prato.medio.id);
-    $('prato-foto').alt = nomeDe(prato);
     $('prato-chamada').textContent = prato.medio.top ? `${prato.medio.top}º mais vendido` : 'Feito com carinho';
     $('prato-nome').textContent = nomeDe(prato);
     $('prato-texto').textContent = prato.medio.desc;
@@ -51,13 +43,6 @@ const Vitrine = (() => {
           <span>Pedir ${p.id[0].toUpperCase()}</span> ${reais(p.preco)}
         </button>`)
       .join('');
-
-    if (animado && !menosMovimento.matches) {
-      $('prato-foto').animate(
-        [{ transform: 'rotate(-25deg) scale(.86)', opacity: 0.2 }, { transform: 'none', opacity: 1 }],
-        { duration: 700, easing: 'cubic-bezier(.2, .8, .2, 1)' },
-      );
-    }
   }
 
   const anda = (passo) => mostra((atual + passo + pratos.length) % pratos.length);
@@ -75,12 +60,12 @@ const Vitrine = (() => {
 
   function atualizaPausa() {
     $('prato-pausa').innerHTML = icone(pausado ? 'toca' : 'pausa');
-    $('prato-pausa').setAttribute('aria-label', pausado ? 'Girar a roda' : 'Pausar a roda');
+    $('prato-pausa').setAttribute('aria-label', pausado ? 'Tocar a vitrine' : 'Pausar a vitrine');
   }
 
   function inicia() {
     desenha();
-    mostra(0, false);
+    mostra(0);
     atualizaPausa();
 
     $('prato-anterior').onclick = () => { anda(-1); roda(); };

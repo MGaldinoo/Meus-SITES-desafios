@@ -418,91 +418,94 @@ textarea {
   }
 }
 
-/* ========== Vitrine giratória ========== */
+/* ========== Vitrine de tiras inclinadas ========== */
 
 .vitrine {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 56px);
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 40px);
   align-items: center;
   max-width: calc(var(--conteudo) + 32px);
   margin: auto;
-  padding: 12px 16px 36px;
+  padding: 12px 16px 0;
 }
 
-.roda {
-  --tamanho: min(100%, 460px);
-  --bolinha: 21%;
-  position: relative;
+.tiras {
+  --altura: 430px;
+  --inclina: 11deg;
   order: 2;
-  justify-self: center;
-  width: var(--tamanho);
-  aspect-ratio: 1;
+  align-self: end;
+  display: flex;
+  gap: 10px;
+  height: var(--altura);
+  margin-right: 84px;
+  /* a base é cortada reta; o topo e os lados ficam livres para inclinar */
+  clip-path: inset(-20px -120px 0 -20px);
 }
 
-/* o disco laranja e o aro da logo */
-.roda::before {
-  content: "";
+.tiras li {
+  position: relative;
+  flex: 1;
+  transition: flex-grow .7s cubic-bezier(.3, .8, .2, 1);
+}
+
+.tiras li:has([aria-current=true]) {
+  flex-grow: 4.4;
+}
+
+.tiras button {
   position: absolute;
-  inset: 9.5%;
-  border: 2px solid #000;
-  border-radius: 50%;
-  background: var(--laranja);
-  box-shadow: 0 0 0 5px var(--laranja);
-}
-
-.roda > img {
-  position: absolute;
-  inset: 21%;
-  width: 58%;
-  height: 58%;
-  border: 6px solid #000;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.roda ol,
-.roda li {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.roda ol {
-  --giro: 0turn;
-}
-
-.roda li {
-  transform: rotate(calc(var(--lugar) + var(--giro)));
-  transition: transform .9s cubic-bezier(.3, .8, .2, 1);
-}
-
-.roda button {
-  position: absolute;
-  top: 0;
-  left: calc(50% - var(--bolinha) / 2);
-  width: var(--bolinha);
-  height: var(--bolinha);
+  top: 64px;
+  bottom: -140px;
+  left: 0;
+  display: block;
+  width: 98%;
   min-height: 0;
   padding: 0;
-  border: 4px solid #111;
-  border-radius: 50%;
-  background: #111;
+  border: 0;
+  border-radius: 14px;
+  background: var(--caixa);
   overflow: hidden;
-  pointer-events: auto;
-  transform: rotate(calc(-1 * (var(--lugar) + var(--giro))));
-  transition: transform .9s cubic-bezier(.3, .8, .2, 1), border-color .4s;
+  transform: rotate(var(--inclina));
+  transform-origin: 0 calc(100% - 140px);
+  transition: top .7s cubic-bezier(.3, .8, .2, 1);
 }
 
-.roda button img {
-  width: 100%;
-  height: 100%;
+/* moldura por cima da foto */
+.tiras button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid #0000;
+  border-radius: inherit;
+  background: #0005;
+  transition: background .4s, border-color .4s;
+}
+
+.tiras button:hover::after {
+  background: #0002;
+}
+
+.tiras button[aria-current=true] {
+  top: 6px;
+}
+
+.tiras button[aria-current=true]::after {
+  border-width: 6px;
+  border-color: var(--laranja);
+  background: none;
+}
+
+/* a foto volta a ficar reta dentro da tira e não muda de tamanho quando ela abre */
+.tiras img {
+  position: absolute;
+  top: calc(50% - 62px);
+  left: 50%;
+  width: calc(var(--altura) * 1.16);
+  max-width: none;
+  height: calc(var(--altura) * 1.16);
   object-fit: cover;
-}
-
-.roda button:hover,
-.roda button[aria-current=true] {
-  border-color: #fff;
+  transform: translate(-56%, -50%) rotate(calc(-1 * var(--inclina)));
 }
 
 .chamada {
@@ -556,12 +559,24 @@ textarea {
   .vitrine {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    padding: 0 16px 22px;
+    padding: 4px 16px 20px;
   }
 
-  .roda {
-    --tamanho: min(78vw, 300px);
+  .tiras {
+    --altura: 250px;
     order: 0;
+    align-self: auto;
+    gap: 6px;
+    margin: 0 30px 0 -4px;
+  }
+
+  .tiras li:has([aria-current=true]) {
+    flex-grow: 6;
+  }
+
+  .tiras button {
+    top: 34px;
+    border-radius: 9px;
   }
 
   .prato {
@@ -589,27 +604,6 @@ textarea {
 
   .tamanhos button {
     padding-inline: 14px;
-  }
-
-  .controles {
-    position: absolute;
-    left: 0;
-    right: 0;
-    justify-content: space-between;
-    padding-inline: 10px;
-    margin-top: -190px;
-    pointer-events: none;
-  }
-
-  .controles li {
-    pointer-events: auto;
-  }
-
-  .controles li:nth-child(2) {
-    align-self: end;
-    position: absolute;
-    right: 10px;
-    top: 62px;
   }
 }
 
