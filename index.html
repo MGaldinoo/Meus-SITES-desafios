@@ -1,87 +1,247 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<title>Bella Marmita</title>
-<meta name="claude:search" content="Cardápio digital da Bella Marmita, em português, para pedir marmita online. O cliente vê as fotos e os preços, escolhe feijão e acompanhamentos, junta bebidas e porções na sacola, escolhe Pix, dinheiro, débito ou crédito e gera a notinha em PDF de impressora térmica. Fundo preto com laranja e lista com foto. Também: menu de delivery, comanda, quentinha.">
-<meta name="theme-color" content="#111111">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css">
-<link rel="icon" href="fotos/logo.webp">
+  <meta charset="utf-8">
+  <title>Bella Marmita</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Marmitas da Bella Marmita em Cajueiro Seco, Jaboatão dos Guararapes. Escolha pela foto, monte do seu jeito e peça pelo WhatsApp.">
+  <meta name="theme-color" content="#e8772a">
+  <link rel="icon" href="fotos/logo.webp">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<main>
-<section id="v-cardapio">
-  <div class="capa" id="capa"></div>
-  <div class="wrap loja"><img src="fotos/logo.webp" alt=""><h1>Bella Marmita</h1><p id="onde"></p><p id="minimo"></p><p id="fechada" style="color:#000;background:var(--laranja);border-radius:8px;padding:5px 14px;font-weight:600" hidden></p><button class="plain" type="button" id="meu" hidden></button></div>
-  <nav class="nav" aria-label="Categorias"><div class="wrap">
-    <button class="sq" type="button" id="lupa" aria-label="Pesquisar" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
-    <button class="sq" type="button" id="ham" aria-label="Ver categorias" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <div id="tabs"></div></div>
-    <div class="wrap" id="busca" style="padding-bottom:10px" hidden><input type="search" id="q" aria-label="Pesquisar no cardápio" placeholder="Pesquisar no cardápio"></div>
-    <div class="wrap" id="menu" hidden></div>
-  </nav>
-  <div class="wrap" id="lista"></div>
-</section>
 
-<section id="v-nota" class="wrap" style="padding-block:28px 60px" hidden><h1 id="nt" style="margin-bottom:16px"></h1>
-  <div class="act" style="margin:0 0 20px"><button class="main" type="button" id="npdf">Abrir PDF</button><button type="button" id="nimp">Imprimir</button></div>
-  <p id="nmsg" class="err" role="status"></p><div class="desk"><div class="paper" id="npaper" tabindex="0" aria-label="Notinha do pedido"></div></div></section>
-<section id="v-produto" hidden><form id="fp" class="prod" novalidate></form></section>
+  <!-- Desenhos usados nos ícones e nas laterais -->
+  <svg width="0" height="0" class="moldes" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+      <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-direita" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-toca" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.2c-.6 3.6 3.2 7.2 6.8 6.6l.4-1.8-2-1-1 1c-1.2-.5-2-1.400-2.400-2.400l1-1-1-2z"/></symbol>
 
-<section id="v-entrega" class="wrap page" hidden>
-  <button class="plain" type="button" onclick="location.hash='cardapio'" style="padding-left:0">Voltar ao cardápio</button>
-  <h1>Entrega e pagamento</h1>
-  <form id="fe" class="cols" novalidate>
-    <div>
-      <h2>Para onde vai</h2>
-      <div class="grid">
-        <label class="f g3" for="nome">Nome<input type="text" id="nome" autocomplete="name" maxlength="60"></label>
-        <label class="f g3" for="cel">Celular<input type="tel" id="cel" autocomplete="tel-national" inputmode="numeric" placeholder="(00) 00000-0000"></label>
-        <label class="f g4" for="end">Endereço<input type="text" id="end" autocomplete="street-address" maxlength="120" placeholder="Rua e bairro"></label>
-        <label class="f g2" for="num">Número<input type="text" id="num" maxlength="20" placeholder="123"></label>
-        <label class="f" for="ref">Ponto de referência<input type="text" id="ref" maxlength="100" placeholder="Ex.: ao lado da padaria"></label>
-      </div>
-      <h2 style="margin-top:34px">Como vai pagar</h2>
-      <div class="chips pays" id="pays"></div>
-      <label class="f" for="troco" id="ltroco" style="margin-top:16px" hidden>Troco para quanto?<input type="text" id="troco" inputmode="decimal" placeholder="Deixe vazio se não precisar"></label>
-      <p class="err" id="e2" role="alert"></p>
-      <div class="act"><button class="main" type="submit">Finalizar pedido</button></div>
-    </div>
-    <div>
-      <h2>Sua sacola</h2>
-      <div id="cart"></div>
-      <div class="act"><button type="button" id="mais">Adicionar mais itens</button></div>
-    </div>
-  </form>
-</section>
+      <g id="d-panela">
+        <path d="M10 46h76M18 46v26a14 14 0 0 0 14 14h32a14 14 0 0 0 14-14V46M18 56H8M78 56h10"/>
+        <path d="M48 36c-20-12-12-26-3-22 2 1 3 3 3 5 0-2 1-4 3-5 9-4 17 10-3 22z"/>
+      </g>
+      <g id="d-ramo">
+        <path d="M30 104C26 72 32 36 50 6"/>
+        <path d="M29 78c-14-1-20-10-20-20 12 1 20 8 20 20zM32 54c-13-3-18-13-16-22 11 3 17 11 16 22zM39 32c-10-5-13-14-10-22 9 5 13 13 10 22zM29 88c10-9 21-9 29-3-7 9-18 11-29 3zM30 64c8-10 18-12 27-7-5 10-16 14-27 7zM36 42c6-10 15-14 24-11-3 10-12 16-24 11z"/>
+      </g>
+      <g id="d-marmita">
+        <path d="M6 30h92l-9 40a10 10 0 0 1-10 8H25a10 10 0 0 1-10-8zM2 30h100"/>
+        <path d="M18 30c2-14 14-20 24-14 8-10 26-8 30 4 9-2 15 3 15 10"/>
+        <path d="M34 50h36"/>
+      </g>
+      <g id="d-talheres">
+        <path d="M16 4v22a10 10 0 0 0 20 0V4M26 4v92M62 96V4c-16 10-18 34-10 48h10"/>
+      </g>
+      <g id="d-pimenta">
+        <path d="M14 18c4 36 26 58 62 62-14 8-46 6-62-18C4 46 4 28 14 18zM14 18c6-6 14-4 18 2-4 8-12 8-18-2zM20 14c0-6 4-10 10-10"/>
+      </g>
+      <g id="d-coracao">
+        <path d="M20 36C-6 20 6 2 16 6c3 1 4 4 4 6 0-2 1-5 4-6 10-4 22 14-4 30z"/>
+      </g>
 
-<section id="v-pronto" class="wrap page" hidden>
-  <h1 id="ht">Falta só tocar em enviar</h1><p id="etapa" role="status" style="font-size:18px;font-weight:600;color:var(--link);margin-top:8px" hidden></p>
-  <div class="cols">
-    <div>
-      <div id="pix" hidden><h2>Pague no Pix</h2><div id="qr"></div><p id="pixcode"></p><button type="button" id="copypix">Copiar código Pix</button><p id="pixtxt" style="margin-top:10px"></p></div>
-      <h2 id="hc">Envie para a loja</h2>
-      <p id="how" style="margin-top:8px"></p>
-      <a class="btn" id="wa" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
-      <button class="full" type="button" id="share" hidden>Mandar o PDF como arquivo</button>
-      <button class="full" type="button" id="pdf" hidden>Baixar notinha em PDF</button>
-      <button class="full" type="button" id="copy">Copiar pedido</button>
-      <p id="msg" role="status"></p>
-      <div class="act"><button class="plain" type="button" id="editar">Corrigir dados</button><button class="plain" type="button" id="novo">Fazer novo pedido</button></div>
-    </div>
-    <div class="desk"><div class="paper" id="paper" tabindex="0" aria-label="Notinha do pedido"></div></div>
-  </div>
-</section>
+      <pattern id="estampa" width="250" height="760" patternUnits="userSpaceOnUse">
+        <use href="#d-panela" transform="translate(26 24) rotate(-8 48 48) scale(1.05)"/>
+        <use href="#d-coracao" transform="translate(178 96) rotate(14) scale(.8)"/>
+        <use href="#d-ramo" transform="translate(148 168) rotate(12 30 50) scale(1.15)"/>
+        <use href="#d-talheres" transform="translate(34 206) rotate(-14 40 50)"/>
+        <use href="#d-marmita" transform="translate(72 356) rotate(7 50 40) scale(1.2)"/>
+        <use href="#d-coracao" transform="translate(28 346) rotate(-16) scale(.65)"/>
+        <use href="#d-pimenta" transform="translate(28 506) rotate(-6 40 40) scale(1.05)"/>
+        <use href="#d-ramo" transform="translate(168 520) rotate(-22 30 50)"/>
+        <use href="#d-coracao" transform="translate(104 668) rotate(10)"/>
+      </pattern>
+    </defs>
+  </svg>
 
-</main>
-<footer><div class="wrap" style="border-top:1px solid var(--line);padding-block:24px 110px;color:var(--soft);text-align:center"><p id="fone"></p></div></footer>
-<div id="barra" hidden><button class="main" type="button" id="ver"><span id="bq"></span><span>Ver sacola</span><span id="bt"></span></button></div>
+  <svg class="lateral lateral-esquerda" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#estampa)"/></svg>
+  <svg class="lateral lateral-direita" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#estampa)"/></svg>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
+  <main>
+
+    <!-- ========== Cardápio ========== -->
+    <section id="v-cardapio" class="tela" aria-label="Cardápio">
+
+      <header class="topo">
+        <img src="fotos/logo.webp" width="360" height="360" alt="">
+        <hgroup>
+          <h1>Bella Marmita</h1>
+          <p id="local"></p>
+          <p id="minimo"></p>
+        </hgroup>
+        <address class="redes">
+          <a class="rede" data-rede="instagram"><svg class="icone"><use href="#i-instagram"/></svg><span></span></a>
+          <a class="rede" data-rede="whatsapp"><svg class="icone"><use href="#i-whatsapp"/></svg><span></span></a>
+        </address>
+      </header>
+
+      <section class="vitrine" id="vitrine" aria-label="Pratos da casa" aria-roledescription="carrossel">
+        <figure class="roda">
+          <img id="prato-foto" src="fotos/m-peixe.webp" width="700" height="700" alt="">
+          <ol id="prato-lista"></ol>
+        </figure>
+        <article class="prato">
+          <p class="chamada" id="prato-chamada"></p>
+          <h2 id="prato-nome"></h2>
+          <p id="prato-texto"></p>
+          <p class="tamanhos" id="prato-tamanhos"></p>
+          <menu class="controles">
+            <li><button type="button" class="redondo" id="prato-anterior" aria-label="Prato anterior"><svg class="icone"><use href="#i-esquerda"/></svg></button></li>
+            <li><button type="button" class="redondo" id="prato-pausa" aria-label="Pausar a roda"><svg class="icone"><use href="#i-pausa"/></svg></button></li>
+            <li><button type="button" class="redondo" id="prato-proximo" aria-label="Próximo prato"><svg class="icone"><use href="#i-direita"/></svg></button></li>
+          </menu>
+        </article>
+      </section>
+
+      <nav class="menu" id="menu" aria-label="Categorias">
+        <section class="menu-linha">
+          <a class="menu-marca" href="#cardapio" aria-label="Voltar ao topo"><img src="fotos/logo.webp" width="44" height="44" alt=""><span>Bella Marmita</span></a>
+          <button type="button" class="quadrado" id="abre-busca" aria-label="Pesquisar" aria-expanded="false" aria-controls="busca"><svg class="icone"><use href="#i-lupa"/></svg></button>
+          <button type="button" class="quadrado" id="abre-menu" aria-label="Abrir o menu de pratos" aria-expanded="false" aria-controls="painel"><svg class="icone"><use href="#i-menu"/></svg></button>
+          <ul id="abas"></ul>
+          <address class="redes redes-menu">
+            <a class="rede" data-rede="instagram"><svg class="icone"><use href="#i-instagram"/></svg></a>
+            <a class="rede" data-rede="whatsapp"><svg class="icone"><use href="#i-whatsapp"/></svg></a>
+          </address>
+        </section>
+        <search id="busca" hidden>
+          <input type="search" id="campo-busca" aria-label="Pesquisar no cardápio" placeholder="Pesquisar no cardápio">
+        </search>
+        <section class="painel" id="painel" aria-label="Todos os pratos" hidden>
+          <button type="button" class="redondo seta" id="painel-volta" aria-label="Ver pratos anteriores"><svg class="icone"><use href="#i-esquerda"/></svg></button>
+          <ul class="trilho" id="trilho"></ul>
+          <button type="button" class="redondo seta" id="painel-avanca" aria-label="Ver mais pratos"><svg class="icone"><use href="#i-direita"/></svg></button>
+        </section>
+      </nav>
+
+      <section id="lista" class="lista" aria-label="Itens do cardápio"></section>
+    </section>
+
+    <!-- ========== Um prato ========== -->
+    <section id="v-produto" class="tela" aria-label="Detalhes do prato" hidden>
+      <form id="form-produto" class="produto" novalidate></form>
+    </section>
+
+    <!-- ========== Sacola, entrega e pagamento ========== -->
+    <section id="v-entrega" class="tela pagina" hidden>
+      <a class="voltar" href="#cardapio"><svg class="icone"><use href="#i-esquerda"/></svg>Voltar ao cardápio</a>
+      <h1>Entrega e pagamento</h1>
+
+      <form id="form-entrega" class="colunas" novalidate>
+        <section class="dados">
+          <fieldset class="campos">
+            <legend>Para onde vai</legend>
+            <label class="meio" for="nome">Nome
+              <input type="text" id="nome" autocomplete="name" maxlength="60">
+            </label>
+            <label class="meio" for="cel">Celular
+              <input type="tel" id="cel" autocomplete="tel-national" inputmode="numeric" placeholder="(00) 00000-0000">
+            </label>
+            <label class="largo" for="end">Endereço
+              <input type="text" id="end" autocomplete="street-address" maxlength="120" placeholder="Rua e bairro">
+            </label>
+            <label class="curto" for="num">Número
+              <input type="text" id="num" maxlength="20" placeholder="123">
+            </label>
+            <label for="ref">Ponto de referência
+              <input type="text" id="ref" maxlength="100" placeholder="Ex.: ao lado da padaria">
+            </label>
+          </fieldset>
+
+          <fieldset class="pagamentos">
+            <legend>Como vai pagar</legend>
+            <ul id="pagamentos"></ul>
+            <label for="troco" id="linha-troco" hidden>Troco para quanto?
+              <input type="text" id="troco" inputmode="decimal" placeholder="Deixe vazio se não precisar">
+            </label>
+          </fieldset>
+
+          <p class="erro" id="erro-entrega" role="alert"></p>
+          <button type="submit" class="principal">Finalizar pedido</button>
+        </section>
+
+        <section class="sacola" aria-labelledby="titulo-sacola">
+          <h2 id="titulo-sacola">Sua sacola</h2>
+          <ul id="sacola"></ul>
+          <p class="taxa" id="taxa" hidden></p>
+          <p class="total" id="total"></p>
+          <a class="botao" href="#cardapio">Adicionar mais itens</a>
+        </section>
+      </form>
+    </section>
+
+    <!-- ========== Pedido pronto ========== -->
+    <section id="v-pronto" class="tela pagina" hidden>
+      <h1>Falta só tocar em enviar</h1>
+      <section class="colunas">
+        <section class="envio">
+          <section id="pix" hidden>
+            <h2>Pague no Pix</h2>
+            <figure id="pix-qr"></figure>
+            <p id="pix-codigo"></p>
+            <button type="button" id="pix-copiar">Copiar código Pix</button>
+            <p id="pix-aviso"></p>
+          </section>
+          <h2>Envie para a loja</h2>
+          <p id="como-enviar"></p>
+          <a class="botao principal" id="enviar-whatsapp" target="_blank" rel="noopener"><svg class="icone"><use href="#i-whatsapp"/></svg>Enviar pedido no WhatsApp</a>
+          <button type="button" id="enviar-arquivo" hidden>Mandar o PDF como arquivo</button>
+          <button type="button" id="baixar-pdf">Baixar notinha em PDF</button>
+          <button type="button" id="copiar-pedido">Copiar pedido</button>
+          <p id="aviso-envio" role="status"></p>
+          <p class="acoes">
+            <a class="discreto" href="#entrega">Corrigir dados</a>
+            <button type="button" class="discreto" id="novo-pedido">Fazer novo pedido</button>
+          </p>
+        </section>
+        <figure class="mesa"><pre class="papel" id="papel" tabindex="0" aria-label="Notinha do pedido"></pre></figure>
+      </section>
+    </section>
+
+    <!-- ========== Notinha aberta pela loja ========== -->
+    <section id="v-nota" class="tela pagina" hidden>
+      <h1 id="nota-titulo"></h1>
+      <p class="acoes" id="nota-acoes">
+        <button type="button" class="principal" id="nota-pdf">Abrir PDF</button>
+        <button type="button" id="nota-imprimir">Imprimir</button>
+      </p>
+      <p class="erro" id="nota-erro" role="status"></p>
+      <figure class="mesa"><pre class="papel" id="nota-papel" tabindex="0" aria-label="Notinha do pedido"></pre></figure>
+    </section>
+
+  </main>
+
+  <footer class="rodape" id="rodape">
+    <img src="fotos/logo.webp" width="360" height="360" alt="" loading="lazy">
+    <p><strong>Bella Marmita</strong><span id="rodape-local"></span></p>
+    <address class="redes">
+      <a class="rede" data-rede="instagram"><svg class="icone"><use href="#i-instagram"/></svg><span></span></a>
+      <a class="rede" data-rede="whatsapp"><svg class="icone"><use href="#i-whatsapp"/></svg><span></span></a>
+    </address>
+  </footer>
+
+  <aside id="barra-sacola" class="barra-sacola" aria-label="Sacola" hidden>
+    <a class="botao principal" href="#entrega"><span id="barra-itens"></span><span>Ver sacola</span><span id="barra-total"></span></a>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/base.js" defer></script>
+  <script src="js/vitrine.js" defer></script>
+  <script src="js/cardapio.js" defer></script>
+  <script src="js/produto.js" defer></script>
+  <script src="js/pedido.js" defer></script>
+  <script src="js/notinha.js" defer></script>
+  <script src="js/telas.js" defer></script>
 </body>
 </html>
