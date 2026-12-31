@@ -3,7 +3,7 @@ const LOJA = {
   nome: 'Bella Marmita',
   local: 'Cajueiro Seco, Jaboatão dos Guararapes - PE',
   instagram: 'bellamarmita2026', // sem o @
-  whatsapp: '', // com 55 e DDD, só números. Ex.: '5581999998888'
+  whatsapp: '5581995912524', // com 55 e DDD, só números. Ex.: '5581999998888'
   pixChave: '', // CPF/CNPJ só números, e-mail, telefone com +55, ou chave aleatória
   pixNome: 'BELLA MARMITA', // nome do titular da conta, sem acento, até 25 letras
   pixCidade: 'JABOATAO', // cidade do titular, sem acento, até 15 letras
