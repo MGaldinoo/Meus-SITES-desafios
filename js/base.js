@@ -43,20 +43,17 @@ const icone = (nome) => `<svg class="icone"><use href="#i-${nome}"/></svg>`;
 /* ---------- Itens da sacola e contas ---------- */
 
 function novoItem(id) {
-  return { id, q: 1, talher: '', feijao: '', acomp: [], acompTxt: '', obs: '', ed: -1 };
+  return { id, q: 1, talher: '', feijao: '', arroz: '', acomp: [], obs: '', ed: -1 };
 }
-
-const separaTexto = (texto) => texto.split(/,|;|\n/).map((t) => t.trim()).filter(Boolean);
 
 function acompanhamentosDe(item) {
   const produto = produtoDe(item.id);
 
   if (produto.tipo === 'pronta') return [...produto.vem]; // cópia, para ninguém alterar o cardápio
-  if (produto.tipo === 'feijao') return [item.feijao];
+  const feijao = item.feijao === SEM_FEIJAO ? SEM_FEIJAO : 'Feijão ' + item.feijao.toLowerCase();
+  if (produto.tipo === 'feijao') return [feijao];
   if (produto.tipo !== 'monta') return [];
-
-  const feijao = item.feijao.replace(/^feijão\s+/i, '');
-  return ['Arroz', 'Feijão: ' + feijao, ...item.acomp, ...separaTexto(item.acompTxt)];
+  return [feijao, item.arroz, ...item.acomp];
 }
 
 // evita sobras como 29,990000000000002, que recusavam o dinheiro trocado
@@ -81,6 +78,14 @@ function salva() {
   }
 }
 
+// item guardado antes de uma mudança nas opções sai da sacola, para não chegar errado na cozinha
+function escolhasValem(item) {
+  const { tipo } = produtoDe(item.id);
+  const feijaoVale = FEIJOES.includes(item.feijao);
+  if (tipo === 'feijao') return feijaoVale;
+  return tipo !== 'monta' || (feijaoVale && ARROZES.includes(item.arroz));
+}
+
 function carrega() {
   let salvo = null;
   try {
@@ -95,13 +100,14 @@ function carrega() {
     .filter((item) => item && produtoDe(item.id) && item.q >= 1)
     .map((item) => {
       const limpo = novoItem(item.id);
-      for (const campo of ['talher', 'feijao', 'acompTxt', 'obs']) {
+      for (const campo of ['talher', 'feijao', 'arroz', 'obs']) {
         if (typeof item[campo] === 'string') limpo[campo] = item[campo];
       }
-      if (Array.isArray(item.acomp)) limpo.acomp = item.acomp.map(String);
+      if (Array.isArray(item.acomp)) limpo.acomp = item.acomp.filter((a) => ACOMPANHAMENTOS.includes(a)).slice(0, MAX_ACOMP);
       limpo.q = Math.min(MAX_UNIDADES, Math.floor(item.q));
       return limpo;
-    });
+    })
+    .filter(escolhasValem);
   estado.form = Object.fromEntries(
     Object.entries(salvo.form || {}).filter(([, valor]) => typeof valor === 'string'),
   );

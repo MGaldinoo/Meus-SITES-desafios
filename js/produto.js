@@ -33,23 +33,18 @@ const Produto = (() => {
       opcao('radio', 'talher', 'sim', 'Sim, obrigado!', reais(TALHER)));
   }
 
-  function opcoesFeijao() {
-    if (FEIJOES.length) {
-      return grupo('feijao', 'Escolha seu feijão', 'Selecione 1', true,
-        FEIJOES.map((f) => opcao('radio', 'feijao', f, f)).join(''));
-    }
-    return grupo('feijao', 'Escolha seu feijão', 'Escreva qual você prefere', true,
-      '<input type="text" name="feijao" id="i-feijao" maxlength="40" aria-label="Qual feijão">');
-  }
+  const umaDe = (id, titulo, lista) =>
+    grupo(id, titulo, 'Selecione 1', true, lista.map((nome) => opcao('radio', id, nome, nome)).join(''));
 
-  function opcoesAcompanhamento() {
-    if (ACOMPANHAMENTOS.length) {
-      return grupo('acomp', 'Escolha os acompanhamentos', `Até ${MAX_ACOMP}`, false,
-        ACOMPANHAMENTOS.map((a) => opcao('checkbox', 'acomp', a, a)).join(''));
-    }
-    return grupo('acomp', 'Escolha os acompanhamentos', `Até ${MAX_ACOMP}, separados por vírgula`, false,
-      '<input type="text" name="acompTxt" id="i-acomp" maxlength="100" aria-label="Quais acompanhamentos">');
-  }
+  // a porção extra de feijão não tem a opção "Sem feijão"
+  const opcoesFeijao = (p) =>
+    umaDe('feijao', 'Escolha seu feijão', p.tipo === 'monta' ? FEIJOES : FEIJOES.filter((f) => f !== SEM_FEIJAO));
+
+  const opcoesArroz = () => umaDe('arroz', 'Escolha seu arroz', ARROZES);
+
+  const opcoesAcompanhamento = () =>
+    grupo('acomp', 'Escolha os acompanhamentos', `Até ${MAX_ACOMP}`, false,
+      ACOMPANHAMENTOS.map((nome) => opcao('checkbox', 'acomp', nome, nome)).join(''));
 
   /* ---------- Desenha a tela e preenche com o que já foi escolhido ---------- */
 
@@ -68,7 +63,8 @@ const Produto = (() => {
         <strong>${reais(p.preco)}</strong>
       </header>
       ${ehMarmita(p) ? opcoesTalher() : ''}
-      ${p.tipo === 'monta' || p.tipo === 'feijao' ? opcoesFeijao() : ''}
+      ${p.tipo === 'monta' || p.tipo === 'feijao' ? opcoesFeijao(p) : ''}
+      ${p.tipo === 'monta' ? opcoesArroz() : ''}
       ${p.tipo === 'monta' ? opcoesAcompanhamento() : ''}
       <label class="observacao" for="obs">Observação
         <textarea id="obs" name="obs" maxlength="200" placeholder="Quer tirar algo? Tem alergia? Escreva aqui."></textarea>
@@ -129,8 +125,8 @@ const Produto = (() => {
   function problema(item) {
     const p = produtoDe(item.id);
     if (ehMarmita(p) && !item.talher) return ['talher', 'Escolha se quer talher.'];
-    if ($('grupo-feijao') && !item.feijao.trim()) return ['feijao', 'Diga qual feijão você quer.'];
-    if (separaTexto(item.acompTxt).length > MAX_ACOMP) return ['acomp', `São até ${MAX_ACOMP} acompanhamentos.`];
+    if ($('grupo-feijao') && !item.feijao) return ['feijao', 'Escolha o feijão.'];
+    if ($('grupo-arroz') && !item.arroz) return ['arroz', 'Escolha o arroz.'];
     return null;
   }
 

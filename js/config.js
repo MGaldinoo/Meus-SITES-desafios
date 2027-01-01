@@ -12,9 +12,17 @@ const LOJA = {
   papel: 80, // largura da bobina: 80 ou 58 (mm)
 };
 const TALHER = 1.5;
-// Quando estas listas têm nomes, viram botões de escolha. Vazias, o cliente escreve.
-const FEIJOES = []; // Ex.: ['Feijão carioca', 'Feijão preto']
-const ACOMPANHAMENTOS = []; // Ex.: ['Macarrão', 'Farofa', 'Vinagrete']
+// Opções das marmitas que o cliente monta. Mudou aqui, muda nos botões do site.
+const SEM_FEIJAO = 'Sem feijão';
+const FEIJOES = ['Mulatinho', 'Macassar', 'Preto', SEM_FEIJAO];
+const ARROZES = ['Arroz carioca', 'Arroz com cenoura', 'Sem arroz'];
+const ACOMPANHAMENTOS = [
+  'Purê de batata',
+  'Batata palha',
+  'Vinagrete',
+  'Macarrão',
+  'Farofa especial da casa',
+];
 const MAX_ACOMP = 3;
 const TEXTO_MONTA =
   'Marmita com feijão à sua escolha, arroz e até 3 acompanhamentos de sua preferência. Você monta sua combinação e recebe uma refeição preparada com carinho e sabor de comida caseira! ❤️';
@@ -22,7 +30,7 @@ const TEXTO_STROGONOFF =
   'Strogonoff de frango cremoso, preparado com muito sabor e carinho. Acompanha arroz soltinho e batata palha crocante. Uma deliciosa combinação para o seu almoço! ❤️';
 const TEXTO_PARMEGIANA = 'Deliciosa parmegiana de frango, preparada com muito sabor.';
 const TEXTO_PIRAO = 'Carne preparada com muito sabor, acompanhada de arroz.';
-// tipo 'monta' = escolhe feijão e acompanhamentos; 'pronta' = prato fechado; vem = o que já acompanha
+// tipo 'monta' = escolhe feijão, arroz e acompanhamentos; 'pronta' = prato fechado; vem = o que já acompanha
 const CARDAPIO = [
   {
     nome: 'Marmitex P (390g)',
