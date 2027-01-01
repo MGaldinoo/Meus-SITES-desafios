@@ -1176,6 +1176,17 @@ textarea {
   min-height: 52px;
 }
 
+/* a foto mostra complementos que são pedidos à parte */
+.produto figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #000c;
+  font-size: 13px;
+}
+
 /* ========== Páginas: entrega, pedido pronto e notinha ========== */
 /* Formulário, sacola, Pix, botões de envio e a notinha de papel */
 
