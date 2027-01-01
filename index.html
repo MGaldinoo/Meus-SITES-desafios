@@ -101,6 +101,7 @@
           <h1>Bella Marmita</h1>
           <p id="local"></p>
           <p id="minimo"></p>
+          <p class="faixa-horario" id="faixa-horario"></p>
         </hgroup>
         <address class="redes">
           <a class="rede" data-rede="instagram"><svg class="icone"><use href="#i-instagram"/></svg><span></span></a>
@@ -215,6 +216,8 @@
             </label>
           </fieldset>
 
+          <!-- Fora do horário, explica por que o envio está travado (horario.js) -->
+          <p class="aviso-taxa" id="aviso-horario" role="status" hidden></p>
           <p class="erro" id="erro-entrega" role="alert"></p>
           <button type="submit" class="principal">Finalizar pedido</button>
         </section>
@@ -312,6 +315,24 @@
     <button type="button" id="lembrete-enviei">Já enviei</button>
   </dialog>
 
+  <!-- ========== Horário: cozinha fechada, com a placa pendurada sobre a panela (horario.js) ========== -->
+  <dialog class="lembrete" id="horario" aria-labelledby="titulo-horario">
+    <svg class="cozinha" viewBox="0 0 240 170" aria-hidden="true">
+      <g class="placa">
+        <path d="M120 6L70 34M120 6l50 28"/>
+        <circle cx="120" cy="6" r="4"/>
+        <rect x="46" y="34" width="148" height="44" rx="8"/>
+        <text x="120" y="64" id="horario-placa">FECHADO</text>
+      </g>
+      <path d="M72 116h96v28a16 16 0 0 1-16 16H88a16 16 0 0 1-16-16zM72 126H58v12h14M168 126h14v12h-14"/>
+      <path d="M66 116a54 20 0 0 1 108 0zM112 96a8 6 0 0 1 16 0M20 160h200"/>
+    </svg>
+    <h2 id="titulo-horario">Operação encerrada</h2>
+    <p id="horario-texto"></p>
+    <button type="button" class="principal" id="horario-fechar">Ver o cardápio</button>
+    <a class="botao" id="horario-loja" href="#cardapio" target="_blank" rel="noopener" hidden>Adiantar com a loja no WhatsApp</a>
+  </dialog>
+
   <!-- Para quem está com o JavaScript desligado -->
   <noscript>
     <p class="sem-script">Para montar o pedido, ligue o JavaScript do navegador ou chame a loja no <a href="https://wa.me/5581995912524">WhatsApp</a>.</p>
@@ -326,6 +347,7 @@
   <script src="js/pedido.js" defer></script>
   <script src="js/notinha.js" defer></script>
   <script src="js/lembrete.js" defer></script>
+  <script src="js/horario.js" defer></script>
   <script src="js/telas.js" defer></script>
   <script src="js/google.js" defer></script>
 </body>

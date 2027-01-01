@@ -5,6 +5,7 @@
   "js/cardapio.js",
   "js/config.js",
   "js/google.js",
+  "js/horario.js",
   "js/lembrete.js",
   "js/lib-jspdf.js",
   "js/lib-qrcode.js",

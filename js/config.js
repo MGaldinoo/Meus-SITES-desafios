@@ -7,6 +7,8 @@ const LOJA = {
   pixChave: '', // CPF/CNPJ só números, e-mail, telefone com +55, ou chave aleatória
   pixNome: 'BELLA MARMITA', // nome do titular da conta, sem acento, até 25 letras
   pixCidade: 'JABOATAO', // cidade do titular, sem acento, até 15 letras
+  abre: '10:00', // a partir desta hora o site envia pedidos
+  fecha: '15:00', // a partir desta hora não envia mais
   minimo: 20, // pedido mínimo em produtos
   taxaEntrega: 0, // 0 = a loja informa a taxa de cada endereço. Ex.: 5 cobra R$ 5,00 de todos
   papel: 80, // largura da bobina: 80 ou 58 (mm)

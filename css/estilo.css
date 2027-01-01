@@ -370,6 +370,25 @@ textarea {
   line-height: 1.4;
 }
 
+/* bolinha que mostra se a loja está recebendo pedidos */
+.faixa-horario::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #8d8078;
+}
+
+.faixa-horario[data-momento="aberto"]::before {
+  background: #4fc56b;
+}
+
+.faixa-horario[data-momento="antes"]::before {
+  background: var(--laranja);
+}
+
 .redes {
   display: flex;
   gap: 10px;
@@ -1527,6 +1546,38 @@ textarea {
   .lembrete[open] {
     animation: none;
   }
+}
+
+/* desenho da cozinha fechada: a placa balança de leve */
+.cozinha {
+  width: 220px;
+  max-width: 100%;
+  fill: none;
+  stroke: var(--laranja);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cozinha rect {
+  fill: var(--laranja);
+}
+
+.cozinha text {
+  fill: #000;
+  stroke: none;
+  font: 700 23px Poppins, sans-serif;
+  text-anchor: middle;
+}
+
+.placa {
+  transform-origin: 120px 6px;
+  animation: balanca 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes balanca {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
 }
 
 .sem-script {

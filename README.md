@@ -6,7 +6,7 @@ Site de pedidos da Bella Marmita, em HTML, CSS e JavaScript puros. O cliente mon
 
 | Quero mudar | Arquivo |
 | --- | --- |
-| WhatsApp, Pix, pratos, preços e textos dos pratos | `js/config.js` |
+| Horário dos pedidos (`abre` e `fecha`), WhatsApp, Pix, pratos, preços e textos dos pratos | `js/config.js` |
 | Cores e aparência | `css/estilo.css` (cores em `:root`) |
 | Textos e seções da página | `index.html` |
 | Fotos | `fotos/` (`nome.webp` é a grande, `mini-nome.webp` é a da lista) |
@@ -23,6 +23,7 @@ Trocou o endereço do site? Troque nas linhas `canonical` e `og:` do `index.html
 - `pedido.js`: sacola, entrega e pagamento
 - `notinha.js`: notinha na tela, em PDF e no WhatsApp; código Pix
 - `lembrete.js`: pergunta se o pedido foi enviado e tela de obrigado
+- `horario.js`: libera o envio na hora de abrir e mostra a cozinha fechada depois do encerramento
 - `telas.js`: troca de telas e início do site
 - `google.js`: dados da loja e do cardápio para o buscador
 - `lib-jspdf.js` (2.5.1) e `lib-qrcode.js` (1.4.4): bibliotecas prontas, não editar

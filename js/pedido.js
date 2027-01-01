@@ -189,6 +189,8 @@ const Pedido = (() => {
       return;
     }
 
+    if (!Horario.aberto()) return Horario.mostraPopup();
+
     vaiPara('pronto');
     // no Pix com valor fechado, o cliente paga primeiro; nos outros, o WhatsApp já abre
     const pagaAntes = estado.pay === 'pix' && LOJA.pixChave && !taxaAConsultar();

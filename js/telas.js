@@ -10,6 +10,8 @@ function escolheTela() {
   const pedida = location.hash.slice(1);
   if (pedida.startsWith('nota=')) return 'nota';
   if (pedida === 'pronto' && Pedido.problema()) return 'entrega';
+  // fora do horário só fica no pedido pronto quem já tinha tentado enviar
+  if (pedida === 'pronto' && !Horario.aberto() && Lembrete.situacao() !== 'tentou') return 'entrega';
   if (pedida === 'obrigado' && Lembrete.situacao() !== 'enviou') return 'cardapio';
   if (pedida === 'produto' && !estado.d) return 'cardapio';
   return TELAS.includes(pedida) && pedida !== 'nota' ? pedida : 'cardapio';
@@ -69,3 +71,4 @@ Pedido.inicia();
 Notinha.inicia();
 Lembrete.inicia();
 mostraTela();
+Horario.inicia();
