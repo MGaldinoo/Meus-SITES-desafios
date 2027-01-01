@@ -14,7 +14,10 @@ const Cardapio = (() => {
           ${p.desc ? `<p class="descricao">${seguro(p.desc)}</p>` : ''}
           <p class="preco">${temOpcoes(p) ? '<small>a partir de</small> ' : ''}${reais(p.preco).replace(' ', '&nbsp;')}</p>
         </header>
-        <img src="${MINI(p.id)}" width="150" height="150" alt="${seguro(p.nome)}" loading="lazy">
+        <figure>
+          <img src="${MINI(p.id)}" width="150" height="150" alt="${seguro(p.nome)}" loading="lazy">
+          <figcaption class="ilustrativa">${SELO}</figcaption>
+        </figure>
         <button type="button" class="abre" data-ver="${p.id}" aria-label="Ver ${seguro(p.nome)}"></button>
         <button type="button" class="mais" data-mais="${p.id}" aria-label="+ Adicionar ${seguro(p.nome)}">+</button>
       </article>

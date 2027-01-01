@@ -11,6 +11,7 @@ Site de pedidos da Bella Marmita, em HTML, CSS e JavaScript puros. O cliente mon
 | Textos e seções da página | `index.html` |
 | Fotos | `fotos/` (`nome.webp` é a grande, `mini-nome.webp` é a da lista) |
 
+Trocou uma foto? Some 1 em `VERSAO_FOTOS`, no `js/base.js`.
 Trocou o WhatsApp? Troque também no `<noscript>` do `index.html`.
 Trocou o endereço do site? Troque nas linhas `canonical` e `og:` do `index.html`.
 

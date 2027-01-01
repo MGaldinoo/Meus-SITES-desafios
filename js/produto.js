@@ -56,7 +56,7 @@ const Produto = (() => {
       <figure class="${ehMarmita(p) ? '' : 'inteira'}">
         <img src="${FOTO(FOTO_GRANDE[p.id] || p.id)}" alt="${seguro(p.nome)}">
         <button type="button" class="redondo" id="produto-volta" aria-label="Voltar">${icone('esquerda')}</button>
-        ${ehMarmita(p) ? '<figcaption>Imagem ilustrativa</figcaption>' : ''}
+        <figcaption class="ilustrativa">${SELO}</figcaption>
       </figure>
       <header>
         <h1>${seguro(p.nome)}</h1>

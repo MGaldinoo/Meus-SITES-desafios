@@ -954,6 +954,33 @@ textarea {
   }
 }
 
+/* ========== Selo "Imagem ilustrativa" ========== */
+/* Fica sobre as fotos da lista e da página do item */
+
+.ilustrativa {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #000c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* no cartão fica em cima, porque embaixo está o botão de mais */
+.item .ilustrativa {
+  top: 7px;
+  right: 7px;
+  bottom: auto;
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
 /* ========== Lista de pratos ========== */
 /* Cartões do cardápio, com foto, preço e botão de mais */
 
@@ -1034,7 +1061,13 @@ textarea {
   font-weight: 400;
 }
 
-.item > img {
+.item figure {
+  position: relative;
+  min-height: 0;
+}
+
+.item img {
+  position: absolute;
   width: 100%;
   height: 100%;
   border-radius: 0 15px 15px 0;
@@ -1079,10 +1112,6 @@ textarea {
   .item {
     grid-template-columns: minmax(0, 1fr) 160px;
     min-height: 160px;
-  }
-
-  .item > img {
-    height: 158px;
   }
 
   .item header {
@@ -1193,17 +1222,6 @@ textarea {
 .produto > footer .principal {
   flex: 0 1 440px;
   min-height: 52px;
-}
-
-/* a foto mostra complementos que são pedidos à parte */
-.produto figcaption {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #000c;
-  font-size: 13px;
 }
 
 /* ========== Páginas: entrega, pedido pronto e notinha ========== */
