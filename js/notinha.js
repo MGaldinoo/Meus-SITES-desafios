@@ -4,7 +4,26 @@ const Notinha = (() => {
   const COLUNAS = LOJA.papel === 58 ? 28 : 37;
   let recebida = null; // notinha que a loja abriu pelo link
 
-  // a impressora térmica só entende letras comuns
+  /* ---------- Bibliotecas de PDF e QR Code ---------- */
+
+  // o gerador de PDF e o de QR Code são pesados: só carregam quando o cliente chega na entrega
+  let bibliotecas = null;
+
+  function carregaBibliotecas() {
+    const carrega = (arquivo) => new Promise((pronto) => {
+      const script = document.createElement('script');
+      script.src = arquivo;
+      script.onload = pronto;
+      script.onerror = pronto; // sem ela o pedido segue, só o botão não aparece
+      document.head.append(script);
+    });
+    bibliotecas ||= Promise.all(['js/lib-jspdf.js', 'js/lib-qrcode.js'].map(carrega));
+    return bibliotecas;
+  }
+
+  /* ---------- Linhas da notinha, na largura da bobina ---------- */
+
+  // a impressora térmica só entende letras comuns; o que ela não conhece vira ? para a loja perceber
   const limpa = (texto) =>
     String(texto)
       .normalize('NFC')
@@ -12,13 +31,15 @@ const Notinha = (() => {
       .replace(/[\u201c\u201d]/g, '"')
       .replace(/[\u2013\u2014]/g, '-')
       .replace(/\s+/g, ' ')
-      .replace(/[^\x20-\x7e\xa0-\xff]/g, '')
+      .replace(/\u200b|\u200c|\u200d|\ufe0f/g, '')
+      .replace(/[^\x20-\x7e\xa0-\xff]/gu, '?')
       .trim();
 
   function quebra(texto) {
     const linhas = [];
     let linha = '';
-    for (let palavra of limpa(texto).split(' ')) {
+    // o R$ fica sempre na mesma linha do valor
+    for (let palavra of limpa(texto).replace(/R\$ /g, 'R$\xa0').split(' ')) {
       while (palavra.length > COLUNAS) {
         if (linha) linhas.push(linha);
         linha = '';
@@ -34,16 +55,21 @@ const Notinha = (() => {
       }
     }
     linhas.push(linha);
-    return linhas;
+    return linhas.map((pronta) => pronta.replace(/\xa0/g, ' '));
   }
 
   function textoPagamento() {
     const forma = PAGAMENTOS.find((p) => p.id === estado.pay);
     const troco = leValor(estado.form.troco);
-    let texto = forma.nome + (forma.id === 'pix' ? '' : ' na entrega') + ' - ' + reais(total());
+    const quando = forma.id === 'pix' ? '' : ` na ${estado.modo}`;
+    let texto = `${forma.nome}${quando} - ${reais(total())}`;
+    if (taxaAConsultar()) texto += ' + taxa de entrega';
     if (forma.id === 'dinheiro' && troco > total()) texto += ` (troco para ${reais(troco)})`;
     return texto;
   }
+
+  // preço ao lado de cada item, para a loja ver na hora se a soma bate com o total
+  const comPreco = (texto, valor) => `${texto} - ${reais(valor)}`;
 
   // t: texto da linha; b: negrito
   function linhas() {
@@ -61,9 +87,14 @@ const Notinha = (() => {
     risco();
     campo('NOME DO CLIENTE', dados.nome);
     campo('CELULAR', dados.cel);
-    campo('ENDEREÇO', dados.end);
-    campo('NÚMERO DA CASA', dados.num);
-    campo('PONTO DE REFERÊNCIA', dados.ref);
+    if (estado.modo === 'retirada') {
+      campo('RETIRADA NO LOCAL', 'O cliente vem buscar');
+    } else {
+      campo('ENTREGA', taxa() ? 'Taxa de ' + reais(taxa()) : 'Consultar a taxa para este endereço');
+      campo('ENDEREÇO', dados.end);
+      campo('NÚMERO DA CASA', dados.num);
+      campo('PONTO DE REFERÊNCIA', dados.ref);
+    }
     campo('FORMA DE PAGAMENTO', textoPagamento());
 
     const marmitas = estado.cart.filter((item) => ehMarmita(produtoDe(item.id)));
@@ -71,10 +102,11 @@ const Notinha = (() => {
 
     for (const item of marmitas) {
       risco();
-      campo('MARMITA', `${item.q}x ${produtoDe(item.id).nome}`);
+      const produto = produtoDe(item.id);
+      campo('MARMITA', comPreco(`${item.q}x ${produto.nome}`, produto.preco * item.q));
       titulo('ACOMPANHA');
       acompanhamentosDe(item)
-        .concat(item.talher === 'sim' ? 'Com talher' : 'Sem talher')
+        .concat(item.talher === 'sim' ? comPreco('Com talher', TALHER * item.q) : 'Sem talher')
         .forEach((a) => texto('- ' + a));
       campo('OBSERVAÇÃO', item.obs.trim() || 'Nenhuma');
     }
@@ -82,13 +114,16 @@ const Notinha = (() => {
       risco();
       titulo('OUTROS ITENS');
       for (const item of outros) {
-        texto(`${item.q}x ${produtoDe(item.id).nome}${item.feijao ? ` (${item.feijao})` : ''}`);
+        const nomeItem = `${item.q}x ${produtoDe(item.id).nome}${item.feijao ? ` (${item.feijao})` : ''}`;
+        texto(comPreco(nomeItem, precoDe(item) * item.q));
         if (item.obs.trim()) texto('Obs.: ' + item.obs);
       }
     }
     risco();
     return saida;
   }
+
+  /* ---------- As mesmas linhas em três formatos: tela, WhatsApp e PDF ---------- */
 
   const emHtml = () => linhas().map((l) => (l.b ? `<b>${seguro(l.t)}</b>` : seguro(l.t))).join('\n');
   const emTexto = () => linhas().map((l) => (l.b ? `*${l.t.trim()}*` : l.t)).join('\n');
@@ -152,11 +187,18 @@ const Notinha = (() => {
       .map((l) => (l[0] === '*' ? { t: l.slice(1), b: 1 } : { t: l.slice(1) }));
   }
 
+  /* ---------- Loja abre a notinha pelo link ---------- */
+
   async function abreRecebida(codigo) {
+    mostraBotoesDePdf();
+    carregaBibliotecas().then(mostraBotoesDePdf);
     let certo = true;
     try {
-      recebida = await le(codigo);
-      const i = recebida.findIndex((l) => l.t === 'NOME DO CLIENTE');
+      const lida = await le(codigo);
+      if (!location.hash.endsWith(codigo)) return; // a pessoa já saiu desta notinha
+      const i = lida.findIndex((l) => l.t === 'NOME DO CLIENTE');
+      if (i < 0) throw new Error('não é uma notinha');
+      recebida = lida;
       $('nota-titulo').textContent = 'Pedido de ' + (recebida[i + 1]?.t || 'cliente');
       $('nota-papel').innerHTML = emHtml();
     } catch (erro) {
@@ -169,10 +211,30 @@ const Notinha = (() => {
     $('nota-papel').closest('figure').hidden = !certo;
   }
 
+  /* ---------- Mensagem do WhatsApp ---------- */
+
   function enderecoWhatsapp(linkDaNota) {
     const fim = linkDaNota ? '\n\nNotinha em PDF para imprimir:\n' + linkDaNota : '';
     const mensagem = 'Olá! Quero fazer este pedido:\n\n' + emTexto() + fim;
     return `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+  }
+
+  let ultimoEnvio = {};
+
+  // deixa todos os botões de WhatsApp da página com o pedido e o link da notinha
+  async function apontaWhatsapp() {
+    recebida = null;
+    const aponta = (endereco) =>
+      document.querySelectorAll('[data-enviar]').forEach((botao) => { botao.href = endereco; });
+
+    // mesmo pedido de antes: o endereço já está pronto, com o link da notinha
+    const pedido = emTexto();
+    if (pedido !== ultimoEnvio.pedido) {
+      aponta(enderecoWhatsapp('')); // já funciona enquanto o link é montado
+      ultimoEnvio = { pedido, endereco: enderecoWhatsapp(await link()) };
+    }
+    aponta(ultimoEnvio.endereco);
+    return ultimoEnvio.endereco;
   }
 
   /* ---------- Pix copia e cola (padrão BR Code do Banco Central) ---------- */
@@ -202,14 +264,16 @@ const Notinha = (() => {
 
   function desenhaPix() {
     const ehPix = estado.pay === 'pix';
-    const temChave = ehPix && Boolean(LOJA.pixChave);
+    const temChave = ehPix && Boolean(LOJA.pixChave) && !taxaAConsultar();
     $('pix').hidden = !ehPix;
     $('pix-codigo').hidden = !temChave;
     $('pix-copiar').hidden = !temChave;
     $('pix-qr').hidden = !temChave || !window.qrcode;
 
     if (!temChave) {
-      $('pix-aviso').textContent = `Valor: ${reais(total())}. A loja envia a chave Pix pelo WhatsApp.`;
+      $('pix-aviso').textContent = taxaAConsultar()
+        ? `Valor: ${reais(total())} mais a taxa de entrega. Espere a loja confirmar a taxa pelo WhatsApp antes de pagar.`
+        : `Valor: ${reais(total())}. A loja envia a chave Pix pelo WhatsApp.`;
       return;
     }
     const codigo = codigoPix(total());
@@ -251,13 +315,24 @@ const Notinha = (() => {
     $('aviso-envio').textContent = '';
     $('pix-copiar').textContent = 'Copiar código Pix';
     $('como-enviar').textContent = 'O WhatsApp abre com o pedido completo e a notinha em PDF. É só tocar em enviar.';
-    $('enviar-whatsapp').href = enderecoWhatsapp('');
-    link().then((endereco) => { $('enviar-whatsapp').href = enderecoWhatsapp(endereco); });
-    $('enviar-arquivo').hidden = !podeMandarArquivo();
-    $('baixar-pdf').hidden = !window.jspdf;
+    apontaWhatsapp();
     desenhaPix();
+    mostraBotoesDePdf();
+    carregaBibliotecas().then(() => {
+      mostraBotoesDePdf();
+      desenhaPix();
+    });
   }
 
+  function mostraBotoesDePdf() {
+    const temPdf = Boolean(window.jspdf);
+    $('enviar-arquivo').hidden = !podeMandarArquivo();
+    $('baixar-pdf').hidden = !temPdf;
+    $('obrigado-pdf').hidden = !temPdf;
+    $('nota-pdf').disabled = !temPdf;
+  }
+
+  // baixa = true salva o arquivo; false abre em outra aba
   function abrePdf(baixar) {
     const endereco = URL.createObjectURL(emPdf());
     const atalho = document.createElement('a');
@@ -272,10 +347,12 @@ const Notinha = (() => {
     setTimeout(() => URL.revokeObjectURL(endereco), 600000);
   }
 
+  /* ---------- Liga os botões ---------- */
+
   function inicia() {
     $('baixar-pdf').onclick = () => {
       abrePdf(true);
-      $('aviso-envio').textContent = 'PDF pronto. Agora abra o WhatsApp e anexe o arquivo.';
+      $('aviso-envio').textContent = 'PDF baixado. A loja já recebe a notinha pelo link da mensagem.';
     };
     $('enviar-arquivo').onclick = async () => {
       try {
@@ -298,5 +375,7 @@ const Notinha = (() => {
     $('nota-imprimir').onclick = () => print();
   }
 
-  return { inicia, desenha, link, enderecoWhatsapp, abreRecebida };
+  const baixa = () => abrePdf(true);
+
+  return { inicia, limpa, desenha, carregaBibliotecas, apontaWhatsapp, abreRecebida, baixa };
 })();

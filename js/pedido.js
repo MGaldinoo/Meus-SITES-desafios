@@ -8,6 +8,9 @@ const Pedido = (() => {
     end: 'o endereço',
     num: 'o número da casa',
   };
+  const SO_ENTREGA = ['end', 'num'];
+
+  /* ---------- Sacola: desenho dos itens e do total ---------- */
 
   function linha(item, i) {
     const p = produtoDe(item.id);
@@ -40,17 +43,19 @@ const Pedido = (() => {
     $('sacola').innerHTML = estado.cart.map(linha).join('');
     $('total').innerHTML = vazia
       ? 'A sacola está vazia. Escolha algo no cardápio.'
-      : `<span>Total</span> <strong>${reais(total())}</strong>`;
+      : `<span>Total${taxaAConsultar() ? '<small>sem a taxa de entrega</small>' : ''}</span> <strong>${reais(total())}</strong>`;
     $('total').classList.toggle('vazia', vazia);
-    $('taxa').hidden = vazia || !LOJA.taxaEntrega;
-    $('taxa').textContent = 'Entrega: ' + reais(LOJA.taxaEntrega);
+    $('taxa').hidden = vazia || !taxa();
+    $('taxa').textContent = 'Entrega: ' + reais(taxa());
 
     desenhaBarra();
     Cardapio.atualizaContadores();
     salva();
   }
 
-  // esconde ou mostra a barra da sacola; o que foi tocado passa o foco para o outro botão
+  /* ---------- Barra da sacola, fixa embaixo ---------- */
+
+  // esconde ou mostra a barra da sacola
   function recolheBarra(recolhe) {
     $('barra-sacola').classList.toggle('recolhida', recolhe);
   }
@@ -67,6 +72,14 @@ const Pedido = (() => {
     $('barra-total').textContent = reais(subtotal());
   }
 
+  /* ---------- Botões da sacola: mais, menos, editar e remover ---------- */
+
+  // tirar um item muda a posição dos outros, então uma edição aberta deixa de valer
+  function tira(i) {
+    estado.cart.splice(i, 1);
+    estado.d = null;
+  }
+
   function aoTocarNaSacola(evento) {
     const botao = evento.target.closest('[data-acao]');
     if (!botao) return;
@@ -75,14 +88,14 @@ const Pedido = (() => {
 
     switch (botao.dataset.acao) {
       case 'mais':
-        item.q++;
+        item.q = Math.min(MAX_UNIDADES, item.q + 1);
         break;
       case 'menos':
         item.q--;
-        if (item.q < 1) estado.cart.splice(i, 1);
+        if (item.q < 1) tira(i);
         break;
       case 'remover':
-        estado.cart.splice(i, 1);
+        tira(i);
         break;
       case 'editar':
         estado.d = { ...item, acomp: [...item.acomp], ed: i };
@@ -91,12 +104,29 @@ const Pedido = (() => {
     }
     $('erro-entrega').textContent = '';
     desenhaSacola();
+    // a lista foi redesenhada: devolve o foco ao mesmo botão, para quem usa teclado
+    const mesmo = $('sacola').querySelector(`[data-acao=${botao.dataset.acao}][data-i="${i}"]`);
+    (mesmo || $('titulo-sacola')).focus();
   }
 
+  /* ---------- Entrega ou retirada ---------- */
+
+  // na retirada o endereço some; na entrega sem valor fixo aparece o aviso da taxa
+  function mostraModo() {
+    $('so-entrega').hidden = estado.modo === 'retirada';
+    $('aviso-taxa').hidden = !taxaAConsultar();
+    if (estado.modo) $('rc-' + estado.modo).checked = true;
+  }
+
+  /* ---------- Pagamento ---------- */
+
+  // o campo de troco só aparece no dinheiro
   function mostraTroco() {
     $('linha-troco').hidden = estado.pay !== 'dinheiro';
     if (estado.pay) $('pg-' + estado.pay).checked = true;
   }
+
+  /* ---------- Validação: nada vai para a loja sem passar por aqui ---------- */
 
   // devolve [campo, mensagem] do primeiro problema, ou null se está tudo certo
   function problema() {
@@ -104,8 +134,11 @@ const Pedido = (() => {
     if (subtotal() < LOJA.minimo) {
       return ['', `O pedido mínimo é ${reais(LOJA.minimo)}. Faltam ${reais(LOJA.minimo - subtotal())}.`];
     }
+    if (!estado.modo) return ['rc-entrega', 'Escolha entrega ou retirada no local.'];
     for (const [campo, nome] of Object.entries(OBRIGATORIOS)) {
-      const valor = (estado.form[campo] || '').trim();
+      if (estado.modo === 'retirada' && SO_ENTREGA.includes(campo)) continue;
+      // confere o texto como ele sai na notinha: só desenhos ou letras que não imprimem não valem
+      const valor = Notinha.limpa(estado.form[campo] || '').replace(/^[?\s]+$/, '');
       const curto = campo === 'cel' && valor.replace(/\D/g, '').length < 10;
       if (!valor || curto) return [campo, `Preencha ${nome}.`];
     }
@@ -118,9 +151,16 @@ const Pedido = (() => {
     return null;
   }
 
+  /* ---------- Guarda os dados enquanto o cliente digita ---------- */
+
   function aoPreencher({ target: campo }) {
     campo.classList.remove('invalido');
-    if (campo.name === 'pagamento') {
+    campo.removeAttribute('aria-invalid');
+    if (campo.name === 'receber') {
+      estado.modo = campo.value;
+      mostraModo();
+      desenhaSacola();
+    } else if (campo.name === 'pagamento') {
       estado.pay = campo.value;
       mostraTroco();
     } else {
@@ -133,6 +173,8 @@ const Pedido = (() => {
     salva();
   }
 
+  /* ---------- Libera o pedido: valida, mostra a notinha e abre o WhatsApp ---------- */
+
   async function aoFinalizar(evento) {
     evento.preventDefault();
     const erro = problema();
@@ -141,39 +183,51 @@ const Pedido = (() => {
       $('erro-entrega').textContent = texto;
       if (campo) {
         $(campo).classList.add('invalido');
+        $(campo).setAttribute('aria-invalid', 'true');
         $(campo).focus();
       }
       return;
     }
 
     vaiPara('pronto');
-    // no Pix com chave, o cliente paga primeiro; nos outros, o WhatsApp já abre
-    const pagaAntes = estado.pay === 'pix' && LOJA.pixChave;
-    if (!pagaAntes) location.href = Notinha.enderecoWhatsapp(await Notinha.link());
+    // no Pix com valor fechado, o cliente paga primeiro; nos outros, o WhatsApp já abre
+    const pagaAntes = estado.pay === 'pix' && LOJA.pixChave && !taxaAConsultar();
+    if (pagaAntes) return;
+    const endereco = await Notinha.apontaWhatsapp();
+    Lembrete.tentou();
+    location.href = endereco;
   }
 
+  // esvazia o pedido, guarda os dados de entrega e volta ao cardápio
   function recomeca() {
+    Lembrete.esquece();
     estado.cart = [];
     estado.d = null;
     estado.pay = '';
+    estado.modo = '';
     estado.form.troco = '';
     $('troco').value = '';
-    document.querySelectorAll('[name=pagamento]').forEach((campo) => { campo.checked = false; });
+    document.querySelectorAll('[name=pagamento], [name=receber]').forEach((campo) => { campo.checked = false; });
+    mostraModo();
     mostraTroco();
     desenhaSacola();
     vaiPara('cardapio');
   }
 
+  /* ---------- Liga os campos e os botões ---------- */
+
   function inicia() {
-    $('pagamentos').innerHTML = PAGAMENTOS
-      .map((p) => `
+    const opcoes = (lista, nome, prefixo) => lista
+      .map((opcao) => `
         <li>
           <label class="opcao">
-            <input type="radio" name="pagamento" id="pg-${p.id}" value="${p.id}">
-            <span>${p.nome}<small>${p.sub}</small></span>
+            <input type="radio" name="${nome}" id="${prefixo}-${opcao.id}" value="${opcao.id}">
+            <span>${opcao.nome}<small>${opcao.sub}</small></span>
           </label>
         </li>`)
       .join('');
+    $('receber').innerHTML = opcoes(RECEBER, 'receber', 'rc');
+    $('pagamentos').innerHTML = opcoes(PAGAMENTOS, 'pagamento', 'pg');
     CAMPOS.forEach((campo) => { $(campo).value = estado.form[campo] || ''; });
 
     $('sacola').onclick = aoTocarNaSacola;
@@ -182,9 +236,10 @@ const Pedido = (() => {
     $('form-entrega').addEventListener('input', aoPreencher);
     $('form-entrega').addEventListener('submit', aoFinalizar);
     $('novo-pedido').onclick = recomeca;
+    mostraModo();
     mostraTroco();
     desenhaSacola();
   }
 
-  return { inicia, desenhaSacola, desenhaBarra, problema };
+  return { inicia, desenhaSacola, desenhaBarra, problema, recomeca };
 })();

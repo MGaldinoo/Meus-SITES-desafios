@@ -8,7 +8,7 @@ const LOJA = {
   pixNome: 'BELLA MARMITA', // nome do titular da conta, sem acento, até 25 letras
   pixCidade: 'JABOATAO', // cidade do titular, sem acento, até 15 letras
   minimo: 20, // pedido mínimo em produtos
-  taxaEntrega: 0, // Ex.: 5 para R$ 5,00
+  taxaEntrega: 0, // 0 = a loja informa a taxa de cada endereço. Ex.: 5 cobra R$ 5,00 de todos
   papel: 80, // largura da bobina: 80 ou 58 (mm)
 };
 const TALHER = 1.5;
@@ -118,10 +118,14 @@ const CARDAPIO = [
   },
   { nome: 'Sobremesa', itens: [{ id: 'mousse', nome: 'Mousse de Limão 75g', preco: 5.9 }] },
 ];
+const RECEBER = [
+  { id: 'entrega', nome: 'Entrega', sub: 'No seu endereço' },
+  { id: 'retirada', nome: 'Retirada no local', sub: 'Sem taxa de entrega' },
+];
 const PAGAMENTOS = [
-  { id: 'pix', nome: 'Pix', sub: 'Paga agora' },
-  { id: 'dinheiro', nome: 'Dinheiro', sub: 'Na entrega' },
-  { id: 'debito', nome: 'Cartão de débito', sub: 'Na entrega' },
-  { id: 'credito', nome: 'Cartão de crédito', sub: 'Na entrega' },
+  { id: 'pix', nome: 'Pix', sub: LOJA.pixChave ? 'Paga agora' : 'A loja envia a chave' },
+  { id: 'dinheiro', nome: 'Dinheiro', sub: 'Ao receber' },
+  { id: 'debito', nome: 'Cartão de débito', sub: 'Ao receber' },
+  { id: 'credito', nome: 'Cartão de crédito', sub: 'Ao receber' },
 ];
 /* ============ FIM DA CONFIGURAÇÃO ============ */

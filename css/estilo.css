@@ -1,4 +1,38 @@
+/* Estilo da Bella Marmita. Cada bloco abaixo cuida de uma parte da página, na ordem em que ela aparece.
+   As cores da logo ficam em :root. Mudou lá, muda no site todo. */
+
+/* ========== Letras (guardadas no próprio site) ========== */
+
+@font-face {
+  font-family: Poppins;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fontes/poppins-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Poppins;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fontes/poppins-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Poppins;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fontes/poppins-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Yellowtail;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fontes/yellowtail.woff2") format("woff2");
+}
+
 /* ========== Base ========== */
+/* Cores, letras e tamanhos que valem para o site todo */
 
 :root {
   color-scheme: dark;
@@ -99,7 +133,18 @@ main {
   outline-offset: 2px;
 }
 
+/* sobre o laranja, o contorno do teclado fica preto */
+:is(.painel, .rodape-loja) :focus-visible {
+  outline-color: #000;
+}
+
+/* título que recebe o foco só para o leitor de tela */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* ========== Botões e campos ========== */
+/* Botões, campos de texto, opções de marcar e quantidade: iguais em todas as telas */
 
 button,
 .botao {
@@ -109,7 +154,7 @@ button,
   gap: 8px;
   min-height: 46px;
   padding: 11px 18px;
-  border: 1px solid #6b5a4e;
+  border: 1px solid #7d6a5c;
   border-radius: 12px;
   background: transparent;
   color: var(--tinta);
@@ -168,7 +213,7 @@ textarea {
   width: 100%;
   min-height: 48px;
   padding: 11px 13px;
-  border: 1px solid #6b5a4e;
+  border: 1px solid #7d6a5c;
   border-radius: 12px;
   background: var(--caixa);
   color: var(--tinta);
@@ -219,7 +264,7 @@ textarea {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid #6b5a4e;
+  border: 1px solid #7d6a5c;
   border-radius: 12px;
 }
 
@@ -302,6 +347,7 @@ textarea {
 }
 
 /* ========== Topo ========== */
+/* Logo, nome da loja e botões das redes sociais */
 
 .topo {
   display: grid;
@@ -377,7 +423,7 @@ textarea {
 }
 
 .rede.em-breve {
-  border-color: #6b5a4e;
+  border-color: #7d6a5c;
   color: var(--suave);
   pointer-events: none;
 }
@@ -631,6 +677,7 @@ textarea {
 }
 
 /* ========== Menu de categorias ========== */
+/* Barra que gruda no topo, abas, busca e painel laranja com todos os pratos */
 
 .menu {
   position: sticky;
@@ -889,6 +936,7 @@ textarea {
 }
 
 /* ========== Lista de pratos ========== */
+/* Cartões do cardápio, com foto, preço e botão de mais */
 
 .lista {
   max-width: calc(var(--conteudo) + 32px);
@@ -1024,6 +1072,7 @@ textarea {
 }
 
 /* ========== Tela do prato ========== */
+/* Foto grande, opções e barra de adicionar */
 
 .produto {
   max-width: 640px;
@@ -1128,6 +1177,7 @@ textarea {
 }
 
 /* ========== Páginas: entrega, pedido pronto e notinha ========== */
+/* Formulário, sacola, Pix, botões de envio e a notinha de papel */
 
 .pagina {
   max-width: calc(var(--conteudo) + 32px);
@@ -1170,6 +1220,10 @@ textarea {
   gap: 16px;
 }
 
+.dados fieldset:not(:first-child) {
+  margin-top: 34px;
+}
+
 .campos legend {
   margin-bottom: 14px;
 }
@@ -1190,8 +1244,11 @@ textarea {
   grid-column: span 2;
 }
 
-.pagamentos {
-  margin-top: 34px;
+.aviso-taxa {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--laranja);
+  background: var(--brasa);
 }
 
 .pagamentos ul {
@@ -1199,6 +1256,11 @@ textarea {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 14px 0 16px;
+}
+
+.pagamentos .opcao,
+.pagamentos .opcao > span {
+  height: 100%;
 }
 
 .pagamentos .opcao > span {
@@ -1212,6 +1274,13 @@ textarea {
   color: var(--suave);
   font-size: 14px;
   font-weight: 400;
+}
+
+/* no código a sacola vem antes, como no celular; no computador ela fica à direita */
+@media (min-width: 761px) {
+  .colunas > .sacola {
+    order: 1;
+  }
 }
 
 .sacola li {
@@ -1254,6 +1323,13 @@ textarea {
   margin: 18px 0;
   font-size: 24px;
   font-weight: 700;
+}
+
+.total small {
+  display: block;
+  color: var(--suave);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .total strong {
@@ -1335,10 +1411,6 @@ textarea {
   .colunas {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .colunas > .sacola {
-    order: -1;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1352,7 +1424,107 @@ textarea {
   }
 }
 
+/* ========== Obrigado e lembrete de envio ========== */
+/* Tela final e a pergunta que sobe na volta do WhatsApp */
+
+.obrigado,
+.lembrete[open] {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+
+.obrigado {
+  max-width: 440px;
+  margin: auto;
+  padding: 70px 20px 40px;
+}
+
+.obrigado h1 {
+  font-size: 30px;
+}
+
+.obrigado p,
+.lembrete p {
+  max-width: 32ch;
+  color: var(--suave);
+}
+
+:is(.obrigado, .lembrete) :is(button, .botao) {
+  width: 100%;
+  min-height: 54px;
+}
+
+.obrigado .discreto {
+  padding-inline: 16px;
+}
+
+/* círculo laranja com o desenho dentro */
+.selo {
+  width: 92px;
+  height: 92px;
+  padding: 22px;
+  border-radius: 50%;
+  background: var(--laranja);
+  color: #000;
+}
+
+/* no celular o lembrete sobe de baixo; no computador fica no meio */
+.lembrete {
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 26px 20px calc(26px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-top: 6px solid var(--laranja);
+  border-radius: 24px 24px 0 0;
+  background: var(--caixa);
+  color: var(--tinta);
+}
+
+.lembrete[open] {
+  animation: sobe .35s cubic-bezier(.22, .8, .3, 1);
+}
+
+.lembrete::backdrop {
+  background: #000b;
+}
+
+.lembrete h2 {
+  font-size: 26px;
+  text-wrap: balance;
+}
+
+.lembrete .selo {
+  width: 64px;
+  height: 64px;
+  padding: 15px;
+}
+
+@keyframes sobe {
+  from { transform: translateY(100%); }
+}
+
+@media (min-width: 701px) {
+  .lembrete {
+    max-width: 440px;
+    margin: auto;
+    border-radius: 24px;
+  }
+
+  .lembrete[open] {
+    animation: none;
+  }
+}
+
+.sem-script {
+  padding: 24px 16px;
+  text-align: center;
+}
+
 /* ========== Rodapé e barra da sacola ========== */
+/* Contato da loja, crédito e a barra que esconde e mostra */
 
 .rodape-loja {
   display: flex;
@@ -1505,6 +1677,7 @@ body:is([data-tela=produto], [data-tela=nota]) .rodape {
 }
 
 /* ========== Impressão e acessibilidade ========== */
+/* Na impressão sai só a notinha; quem pede menos movimento não vê animação */
 
 @page {
   margin: 0;

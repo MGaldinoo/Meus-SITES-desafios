@@ -9,6 +9,8 @@ const Produto = (() => {
   // só estes dois têm foto grande
   const FOTO_GRANDE = { 'm-strogonoff': 'h-strogonoff', 'm-peixe': 'h-peixe' };
 
+  /* ---------- Partes do formulário ---------- */
+
   const grupo = (id, titulo, ajuda, obrigatorio, conteudo) => `
     <fieldset class="opcoes" id="grupo-${id}">
       <legend>
@@ -48,6 +50,8 @@ const Produto = (() => {
     return grupo('acomp', 'Escolha os acompanhamentos', `Até ${MAX_ACOMP}, separados por vírgula`, false,
       '<input type="text" name="acompTxt" id="i-acomp" maxlength="100" aria-label="Quais acompanhamentos">');
   }
+
+  /* ---------- Desenha a tela e preenche com o que já foi escolhido ---------- */
 
   function desenha() {
     const item = estado.d;
@@ -90,7 +94,7 @@ const Produto = (() => {
       vaiPara(editando ? 'entrega' : 'cardapio');
     };
     $('q-menos').onclick = () => { item.q = Math.max(1, item.q - 1); atualiza(); };
-    $('q-mais').onclick = () => { item.q = Math.min(50, item.q + 1); atualiza(); };
+    $('q-mais').onclick = () => { item.q = Math.min(MAX_UNIDADES, item.q + 1); atualiza(); };
     atualiza();
   }
 
@@ -103,6 +107,8 @@ const Produto = (() => {
       campo.disabled = !campo.checked && item.acomp.length >= MAX_ACOMP;
     });
   }
+
+  /* ---------- Guarda cada escolha do cliente ---------- */
 
   function aoMudar({ target: campo }) {
     const item = estado.d;
@@ -118,6 +124,8 @@ const Produto = (() => {
     atualiza();
   }
 
+  /* ---------- Validação: o que falta escolher ---------- */
+
   function problema(item) {
     const p = produtoDe(item.id);
     if (ehMarmita(p) && !item.talher) return ['talher', 'Escolha se quer talher.'];
@@ -126,8 +134,11 @@ const Produto = (() => {
     return null;
   }
 
+  /* ---------- Coloca na sacola; item igual só aumenta a quantidade ---------- */
+
   function aoEnviar(evento) {
     evento.preventDefault();
+    if (!estado.d) return; // toque duplo no botão
     const erro = problema(estado.d);
     if (erro) {
       const [id, texto] = erro;
@@ -143,13 +154,15 @@ const Produto = (() => {
     const igual = estado.cart.find((outro) => chave(outro) === chave(item));
 
     if (lugar >= 0 && estado.cart[lugar]) estado.cart[lugar] = item;
-    else if (igual) igual.q += item.q;
+    else if (igual) igual.q = Math.min(MAX_UNIDADES, igual.q + item.q);
     else estado.cart.push(item);
 
     estado.d = null;
     Pedido.desenhaSacola();
     vaiPara(lugar >= 0 ? 'entrega' : 'cardapio');
   }
+
+  /* ---------- Liga o formulário ---------- */
 
   function inicia() {
     $('form-produto').addEventListener('input', aoMudar);

@@ -11,8 +11,11 @@ const Vitrine = (() => {
   let atual = 0;
   let relogio = null;
   let pausado = menosMovimento.matches;
+  const comMouse = matchMedia('(hover: hover)');
 
   const nomeDe = (prato) => prato.medio.nome.replace(/^M /, '');
+
+  /* ---------- Desenho das fotos e do prato da vez ---------- */
 
   function desenha() {
     $('prato-lista').innerHTML = pratos
@@ -50,15 +53,21 @@ const Vitrine = (() => {
 
   const anda = (passo) => mostra((atual + passo + pratos.length) % pratos.length);
 
+  /* ---------- Troca automática e pausa ---------- */
+
   function para() {
     clearInterval(relogio);
     relogio = null;
     $('prato-lista').classList.remove('rodando');
   }
 
+  // mouse em cima ou foco do teclado dentro: a foto espera
+  const emUso = () =>
+    (comMouse.matches && $('vitrine').matches(':hover')) || $('vitrine').querySelector(':focus-visible');
+
   function roda() {
     para();
-    if (pausado || document.hidden || $('v-cardapio').hidden) return;
+    if (pausado || document.hidden || $('v-cardapio').hidden || emUso()) return;
     relogio = setInterval(() => anda(1), TEMPO);
     $('prato-lista').classList.add('rodando');
   }
@@ -67,6 +76,8 @@ const Vitrine = (() => {
     $('prato-pausa').innerHTML = icone(pausado ? 'toca' : 'pausa');
     $('prato-pausa').setAttribute('aria-label', pausado ? 'Tocar a vitrine' : 'Pausar a vitrine');
   }
+
+  /* ---------- Liga os botões ---------- */
 
   function inicia() {
     desenha();

@@ -1,5 +1,7 @@
 // Funções e dados usados por todas as telas.
 
+/* ---------- Atalhos e dados do cardápio ---------- */
+
 const $ = (id) => document.getElementById(id);
 
 const FOTO = (id) => `fotos/${id}.webp`;
@@ -14,8 +16,10 @@ const CATEGORIAS = [
   ...CARDAPIO,
 ];
 
-// cart: itens da sacola; form: dados da entrega; pay: pagamento; d: prato aberto na tela
-let estado = { cart: [], form: {}, pay: '', d: null };
+/* ---------- Pedido em andamento ---------- */
+
+// cart: itens da sacola; form: dados da entrega; modo: entrega ou retirada; pay: pagamento; d: prato aberto na tela
+let estado = { cart: [], form: {}, modo: '', pay: '', d: null };
 
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -23,8 +27,11 @@ const produtoDe = (id) => TODOS.find((p) => p.id === id);
 const ehMarmita = (produto) => produto.tipo === 'monta' || produto.tipo === 'pronta';
 const temOpcoes = (produto) => Boolean(produto.tipo);
 
+/* ---------- Textos: preço, proteção contra código malicioso e busca sem acento ---------- */
+
 const reais = (valor) => 'R$ ' + valor.toFixed(2).replace('.', ',');
 
+// tudo que o cliente digita passa por aqui antes de aparecer na página
 const seguro = (texto) =>
   String(texto).replace(/[&<>"']/g, (letra) => '&#' + letra.charCodeAt(0) + ';');
 
@@ -32,6 +39,8 @@ const semAcento = (texto) =>
   texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const icone = (nome) => `<svg class="icone"><use href="#i-${nome}"/></svg>`;
+
+/* ---------- Itens da sacola e contas ---------- */
 
 function novoItem(id) {
   return { id, q: 1, talher: '', feijao: '', acomp: [], acompTxt: '', obs: '', ed: -1 };
@@ -42,7 +51,7 @@ const separaTexto = (texto) => texto.split(/,|;|\n/).map((t) => t.trim()).filter
 function acompanhamentosDe(item) {
   const produto = produtoDe(item.id);
 
-  if (produto.tipo === 'pronta') return produto.vem;
+  if (produto.tipo === 'pronta') return [...produto.vem]; // cópia, para ninguém alterar o cardápio
   if (produto.tipo === 'feijao') return [item.feijao];
   if (produto.tipo !== 'monta') return [];
 
@@ -50,10 +59,19 @@ function acompanhamentosDe(item) {
   return ['Arroz', 'Feijão: ' + feijao, ...item.acomp, ...separaTexto(item.acompTxt)];
 }
 
+// evita sobras como 29,990000000000002, que recusavam o dinheiro trocado
+const emCentavos = (valor) => Math.round(valor * 100) / 100;
+const MAX_UNIDADES = 50;
+
 const precoDe = (item) => produtoDe(item.id).preco + (item.talher === 'sim' ? TALHER : 0);
-const subtotal = () => estado.cart.reduce((soma, item) => soma + precoDe(item) * item.q, 0);
-const total = () => subtotal() + LOJA.taxaEntrega;
+const subtotal = () => emCentavos(estado.cart.reduce((soma, item) => soma + precoDe(item) * item.q, 0));
+const taxa = () => (estado.modo === 'entrega' ? LOJA.taxaEntrega : 0);
+const total = () => emCentavos(subtotal() + taxa());
+// entrega sem valor fixo: a loja olha o endereço e responde a taxa pelo WhatsApp
+const taxaAConsultar = () => estado.modo === 'entrega' && !LOJA.taxaEntrega;
 const quantidade = () => estado.cart.reduce((soma, item) => soma + item.q, 0);
+
+/* ---------- Guardar o pedido no aparelho do cliente ---------- */
 
 function salva() {
   try {
@@ -81,15 +99,20 @@ function carrega() {
         if (typeof item[campo] === 'string') limpo[campo] = item[campo];
       }
       if (Array.isArray(item.acomp)) limpo.acomp = item.acomp.map(String);
-      limpo.q = Math.floor(item.q);
+      limpo.q = Math.min(MAX_UNIDADES, Math.floor(item.q));
       return limpo;
     });
-  estado.form = salvo.form || {};
+  estado.form = Object.fromEntries(
+    Object.entries(salvo.form || {}).filter(([, valor]) => typeof valor === 'string'),
+  );
+  estado.modo = RECEBER.some((r) => r.id === salvo.modo) ? salvo.modo : '';
   estado.pay = PAGAMENTOS.some((p) => p.id === salvo.pay) ? salvo.pay : '';
 }
 
+/* ---------- Campos do formulário ---------- */
+
 function formataCelular(texto) {
-  let numeros = texto.replace(/\D/g, '');
+  let numeros = texto.replace(/\D/g, '').replace(/^0+/, '');
   if (numeros.length > 11 && numeros.startsWith('55')) numeros = numeros.slice(2);
   numeros = numeros.slice(0, 11);
   if (numeros.length < 3) return numeros;
@@ -104,6 +127,8 @@ function leValor(texto) {
   if (valor.includes(',')) valor = valor.replace(/\./g, '').replace(',', '.');
   return parseFloat(valor) || 0;
 }
+
+/* ---------- Navegação e redes sociais ---------- */
 
 function vaiPara(tela) {
   if (location.hash === '#' + tela) mostraTela();
@@ -132,7 +157,7 @@ function ligaRedes() {
       link.href = rede.endereco;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.setAttribute('aria-label', rede.nome);
+      link.setAttribute('aria-label', `${rede.nome}: ${rede.texto}`);
       if (texto) texto.textContent = rede.texto;
     } else {
       link.classList.add('em-breve');
