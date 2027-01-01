@@ -2,6 +2,7 @@
 // Assim o preço que o buscador lê é sempre o mesmo que aparece na página.
 
 (() => {
+  const DIAS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const pagina = location.origin + location.pathname;
   const prato = (p) => ({
     '@type': 'MenuItem',
@@ -28,6 +29,12 @@
     },
     areaServed: LOJA.local,
     ...(LOJA.instagram && { sameAs: [`https://www.instagram.com/${LOJA.instagram}/`] }),
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: LOJA.dias.map((dia) => DIAS[dia]),
+      opens: LOJA.abre,
+      closes: LOJA.fecha,
+    },
     hasMenu: {
       '@type': 'Menu',
       hasMenuSection: CARDAPIO.map((c) => ({

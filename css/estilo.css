@@ -1566,7 +1566,7 @@ textarea {
   }
 }
 
-/* desenho da cozinha fechada: a placa balança de leve */
+/* desenho da cozinha: a placa balança de leve e a panela solta vapor quando a loja está aberta */
 .cozinha {
   width: 220px;
   max-width: 100%;
@@ -1586,6 +1586,14 @@ textarea {
   stroke: none;
   font: 700 23px Poppins, sans-serif;
   text-anchor: middle;
+}
+
+.vapor {
+  visibility: hidden;
+}
+
+[data-momento="aberto"] .vapor {
+  visibility: visible;
 }
 
 .placa {

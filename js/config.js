@@ -7,6 +7,8 @@ const LOJA = {
   pixChave: '', // CPF/CNPJ só números, e-mail, telefone com +55, ou chave aleatória
   pixNome: 'BELLA MARMITA', // nome do titular da conta, sem acento, até 25 letras
   pixCidade: 'JABOATAO', // cidade do titular, sem acento, até 15 letras
+  dias: [1, 2, 3, 4, 5], // dias que abre: 0 = domingo, 1 = segunda... 6 = sábado. Feriado nacional já fecha sozinho
+  folgas: [], // outras datas fechadas, ano-mês-dia. Ex.: ['2027-02-08', '2027-02-09']
   abre: '10:00', // a partir desta hora o site envia pedidos
   fecha: '15:00', // a partir desta hora não envia mais
   minimo: 20, // pedido mínimo em produtos

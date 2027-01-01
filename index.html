@@ -315,7 +315,7 @@
     <button type="button" id="lembrete-enviei">Já enviei</button>
   </dialog>
 
-  <!-- ========== Horário: cozinha fechada, com a placa pendurada sobre a panela (horario.js) ========== -->
+  <!-- ========== Boas-vindas e horário: placa pendurada sobre a panela, com o recado do dia (horario.js) ========== -->
   <dialog class="lembrete" id="horario" aria-labelledby="titulo-horario">
     <svg class="cozinha" viewBox="0 0 240 170" aria-hidden="true">
       <g class="placa">
@@ -325,9 +325,10 @@
         <text x="120" y="64" id="horario-placa">FECHADO</text>
       </g>
       <path d="M72 116h96v28a16 16 0 0 1-16 16H88a16 16 0 0 1-16-16zM72 126H58v12h14M168 126h14v12h-14"/>
+      <path class="vapor" d="M98 92c-5-4 5-6 0-10M142 92c-5-4 5-6 0-10"/>
       <path d="M66 116a54 20 0 0 1 108 0zM112 96a8 6 0 0 1 16 0M20 160h200"/>
     </svg>
-    <h2 id="titulo-horario">Operação encerrada</h2>
+    <h2 id="titulo-horario" tabindex="-1" autofocus>Que bom ter você aqui</h2>
     <p id="horario-texto"></p>
     <button type="button" class="principal" id="horario-fechar">Ver o cardápio</button>
     <a class="botao" id="horario-loja" href="#cardapio" target="_blank" rel="noopener" hidden>Adiantar com a loja no WhatsApp</a>
