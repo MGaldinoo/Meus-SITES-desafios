@@ -62,13 +62,20 @@ function acompanhamentosDe(item) {
 const emCentavos = (valor) => Math.round(valor * 100) / 100;
 const MAX_UNIDADES = 50;
 
-const precoDe = (item) => produtoDe(item.id).preco + (item.talher === 'sim' ? TALHER : 0);
+const precoDe = (item) => produtoDe(item.id).preco + (item.talher === 'sim' ? LOJA.talher : 0);
 const subtotal = () => emCentavos(estado.cart.reduce((soma, item) => soma + precoDe(item) * item.q, 0));
 const taxa = () => (estado.modo === 'entrega' ? LOJA.taxaEntrega : 0);
 const total = () => emCentavos(subtotal() + taxa());
 // entrega sem valor fixo: a loja olha o endereço e responde a taxa pelo WhatsApp
 const taxaAConsultar = () => estado.modo === 'entrega' && !LOJA.taxaEntrega;
 const quantidade = () => estado.cart.reduce((soma, item) => soma + item.q, 0);
+
+// nome do que acabou neste item da sacola, ou vazio se está tudo disponível
+function acabou(item) {
+  const produto = produtoDe(item.id);
+  if (produto.esgotado) return produto.nome;
+  return [item.feijao, item.arroz, ...item.acomp].find((nome) => ESGOTADAS.has(nome)) || '';
+}
 
 /* ---------- Guardar o pedido no aparelho do cliente ---------- */
 

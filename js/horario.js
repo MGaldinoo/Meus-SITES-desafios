@@ -18,6 +18,7 @@ const Horario = (() => {
   });
 
   let momentoAtual = '';
+  let estavaAberto = false;
 
   /* ---------- Feriados nacionais, iguais todo ano (mês-dia) ---------- */
 
@@ -87,11 +88,21 @@ const Horario = (() => {
 
   // '10:00' vira '10h'; '10:30' vira '10h30'
   const falada = (hora) => hora.replace(/^0/, '').replace(':', 'h').replace(/h00$/, 'h');
-  const abre = falada(LOJA.abre);
-  const fecha = falada(LOJA.fecha);
+
+  // 'segunda a sexta' quando os dias são seguidos; senão, a lista deles
+  function diasFalados() {
+    const curto = (dia) => SEMANA[dia].replace('-feira', '');
+    const dias = [...LOJA.dias].sort((a, b) => (a || 7) - (b || 7)); // domingo por último
+    if (dias.length === 7) return 'todos os dias';
+    if (dias.length === 1) return dias[0] % 6 ? `toda ${curto(dias[0])}` : `todo ${curto(dias[0])}`;
+    const seguidos = dias.every((dia, i) => !i || (dia || 7) - (dias[i - 1] || 7) === 1);
+    if (seguidos && dias.length > 2) return `de ${curto(dias[0])} a ${curto(dias.at(-1))}`;
+    return `${dias.slice(0, -1).map(curto).join(', ')} e ${curto(dias.at(-1))}`;
+  }
 
   // 'amanhã, às 10h', 'segunda-feira, às 10h' ou, se passar de uma semana, a data
   function proximaAbertura() {
+    const abre = falada(LOJA.abre);
     const hoje = agora().data;
     let dias = 1;
     while (motivoFechado(somaDias(hoje, dias)) && dias < 60) dias++;
@@ -107,6 +118,8 @@ const Horario = (() => {
   }
 
   function textos() {
+    const abre = falada(LOJA.abre);
+    const fecha = falada(LOJA.fecha);
     const ola = saudacao();
     const volta = proximaAbertura();
     const fechado = {
@@ -141,7 +154,7 @@ const Horario = (() => {
         ...fechado,
         faixa: 'Fechado hoje',
         titulo: 'Hoje a cozinha descansa',
-        texto: `${ola}! Atendemos de segunda a sexta, das ${abre} às ${fecha}. Esperamos você ${volta}.`,
+        texto: `${ola}! Atendemos ${diasFalados()}, das ${abre} às ${fecha}. Esperamos você ${volta}.`,
       },
       feriado: {
         ...fechado,
@@ -187,10 +200,12 @@ const Horario = (() => {
   /* ---------- Acompanha o relógio: abre e fecha sozinho, sem recarregar a página ---------- */
 
   function confere() {
-    const chave = `${agora().data} ${momento()}`;
+    const chave = `${agora().data} ${momento()} ${LOJA.abre} ${LOJA.fecha} ${LOJA.dias} ${LOJA.folgas}`;
     if (chave === momentoAtual) return;
     const acabouDeEntrar = !momentoAtual;
+    const fechouAgora = estavaAberto && !aberto();
     momentoAtual = chave;
+    estavaAberto = aberto();
 
     const { faixa, aviso } = textos();
     $('faixa-horario').textContent = faixa;
@@ -204,7 +219,7 @@ const Horario = (() => {
     if (!telaCerta || $('lembrete').open) return;
     if (acabouDeEntrar) {
       if (Lembrete.situacao() !== 'tentou' && primeiraVisita()) mostraPopup();
-    } else if (momento() === 'depois') {
+    } else if (fechouAgora) {
       mostraPopup();
     }
   }
@@ -229,5 +244,5 @@ const Horario = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) confere(); });
   }
 
-  return { inicia, aberto, mostraPopup, feriadoEm };
+  return { inicia, aberto, confere, mostraPopup, feriadoEm };
 })();

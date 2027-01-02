@@ -1,8 +1,10 @@
 // Servidor do site, publicado como função no Neon.
 // Busca no GitHub a versão indicada em PUBLICACAO, guarda uma cópia no Neon e entrega ao cliente.
 // Só entrega o que está em arquivos.json. Nenhum dado de cliente passa por aqui.
-import { createHash, createHmac } from 'node:crypto';
+// A página de gestão (preços, esgotados, horário) fica em gestao.mjs.
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { armazenamento } from './armazenamento.mjs';
+import { ajustes, gestao } from './gestao.mjs';
 
 const { env } = process;
 const VERSAO = env.PUBLICACAO;
@@ -40,34 +42,6 @@ const SEGURANCA = {
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
-
-/* ---------- cópia guardada no Neon (armazenamento compatível com S3) ---------- */
-
-const hmac = (chave, texto) => createHmac('sha256', chave).update(texto).digest();
-
-function armazenamento(method, caminho, body) {
-  const url = new URL(`${env.AWS_ENDPOINT_URL_S3.replace(/\/$/, '')}/site/${caminho}`);
-  const hora = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-  const dia = hora.slice(0, 8);
-  const regiao = env.AWS_REGION || 'us-east-1';
-  const escopo = `${dia}/${regiao}/s3/aws4_request`;
-  const nomes = 'host;x-amz-content-sha256;x-amz-date';
-  const corpo = 'UNSIGNED-PAYLOAD';
-  const pedido = `${method}\n${url.pathname}\n\nhost:${url.host}\nx-amz-content-sha256:${corpo}\nx-amz-date:${hora}\n\n${nomes}\n${corpo}`;
-  const resumo = createHash('sha256').update(pedido).digest('hex');
-  const chave = ['s3', 'aws4_request'].reduce(hmac, hmac(hmac('AWS4' + env.AWS_SECRET_ACCESS_KEY, dia), regiao));
-  const assinatura = hmac(chave, `AWS4-HMAC-SHA256\n${hora}\n${escopo}\n${resumo}`).toString('hex');
-  return fetch(url, {
-    method,
-    body,
-    signal: AbortSignal.timeout(ESPERA),
-    headers: {
-      'x-amz-date': hora,
-      'x-amz-content-sha256': corpo,
-      authorization: `AWS4-HMAC-SHA256 Credential=${env.AWS_ACCESS_KEY_ID}/${escopo}, SignedHeaders=${nomes}, Signature=${assinatura}`,
-    },
-  });
-}
 
 /* ---------- arquivos do site ---------- */
 
@@ -119,17 +93,40 @@ function paraBuscador(nome) {
 const aviso = (texto, status, mais) =>
   new Response(texto, { status, headers: { ...SEGURANCA, 'content-type': 'text/plain; charset=utf-8', ...mais } });
 
+const PAGINAS = { __proto__: null, '': 'index.html', gestao: 'gestao.html' };
+
 async function responde(pedido) {
+  const caminho = new URL(pedido.url).pathname.slice(1);
+
+  // gestão: entrar, sair e salvar
+  if (caminho.startsWith('api/gestao')) {
+    const resposta = await gestao(pedido, caminho.slice('api/gestao'.length));
+    for (const [nome, valor] of Object.entries(SEGURANCA)) resposta.headers.set(nome, valor);
+    return resposta;
+  }
   if (!['GET', 'HEAD'].includes(pedido.method)) return aviso('Não permitido', 405, { allow: 'GET, HEAD' });
 
-  const { pathname } = new URL(pedido.url);
-  const nome = pathname.slice(1) || 'index.html';
+  // o que a gestão mudou: em script, para a página já nascer certa, e em dados, para conferir depois
+  if (caminho === 'js/loja.js' || caminho === 'api/loja') {
+    const dados = JSON.stringify(await ajustes());
+    const emScript = caminho.endsWith('.js');
+    return new Response(emScript ? `const AJUSTES = ${dados};\n` : dados, {
+      headers: {
+        ...SEGURANCA,
+        'content-type': emScript ? TIPOS.js[0] : 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  const nome = PAGINAS[caminho] || caminho;
   const [tipo, tempo, comprimivel] = TIPOS[nome.split('.').pop()] || [];
   const headers = {
     ...SEGURANCA,
     'content-type': tipo,
     'cache-control': tempo ? `public, max-age=${tempo}` : 'no-cache',
     vary: 'accept-encoding',
+    ...(nome === 'gestao.html' && { 'x-robots-tag': 'noindex' }),
   };
 
   const texto = paraBuscador(nome);

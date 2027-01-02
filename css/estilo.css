@@ -1099,6 +1099,23 @@ textarea {
   font-weight: 700;
 }
 
+/* prato que acabou: continua à vista, apagado, com a tarja no lugar do botão de mais */
+.esgotado :is(header, img) {
+  opacity: .45;
+}
+
+.item .tarja {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 7px 14px;
+  border-radius: 14px 0 18px;
+  background: var(--laranja);
+  color: #000;
+  font-size: 13px;
+  pointer-events: none;
+}
+
 .item .mais:hover {
   background: var(--laranja-claro);
 }

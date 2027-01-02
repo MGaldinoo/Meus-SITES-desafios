@@ -7,7 +7,7 @@ const Cardapio = (() => {
 
   const linha = (p) => `
     <li>
-      <article class="item">
+      <article class="item${p.esgotado ? ' esgotado' : ''}">
         <header>
           ${p.top ? `<p class="chamada">${p.top}º mais vendido</p>` : ''}
           <h3>${seguro(p.nome)}</h3>
@@ -19,7 +19,9 @@ const Cardapio = (() => {
           <figcaption class="ilustrativa">${SELO}</figcaption>
         </figure>
         <button type="button" class="abre" data-ver="${p.id}" aria-label="Ver ${seguro(p.nome)}"></button>
-        <button type="button" class="mais" data-mais="${p.id}" aria-label="+ Adicionar ${seguro(p.nome)}">+</button>
+        ${p.esgotado
+          ? '<strong class="tarja">Esgotado</strong>'
+          : `<button type="button" class="mais" data-mais="${p.id}" aria-label="+ Adicionar ${seguro(p.nome)}">+</button>`}
       </article>
     </li>`;
 
@@ -63,7 +65,7 @@ const Cardapio = (() => {
                 <button type="button" data-ver="${p.id}">
                   <img src="${MINI(p.id)}" width="112" height="112" alt="" loading="lazy">
                   <span>${seguro(p.nome)}</span>
-                  <strong>${reais(p.preco)}</strong>
+                  <strong>${p.esgotado ? 'Esgotado' : reais(p.preco)}</strong>
                 </button>
               </li>`).join('')}
           </ul>
@@ -216,5 +218,13 @@ const Cardapio = (() => {
     addEventListener('scroll', acompanhaRolagem, { passive: true });
   }
 
-  return { inicia, atualizaContadores, acompanhaRolagem, fechaMenu: () => menuAberto(false) };
+  // a loja mudou algo com a página aberta
+  function redesenha() {
+    desenhaMenu();
+    desenhaLista();
+    abaAtiva = -1;
+    acompanhaRolagem();
+  }
+
+  return { inicia, redesenha, atualizaContadores, acompanhaRolagem, fechaMenu: () => menuAberto(false) };
 })();

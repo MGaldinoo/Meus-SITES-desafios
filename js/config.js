@@ -1,4 +1,5 @@
-/* ============ CONFIGURAÇÃO DA LOJA: mude aqui ============ */
+/* ============ CONFIGURAÇÃO DA LOJA ============
+   Estes são os valores de partida. O que a loja muda na página /gestao vale por cima. */
 const LOJA = {
   nome: 'Bella Marmita',
   local: 'Cajueiro Seco, Jaboatão dos Guararapes - PE',
@@ -11,11 +12,11 @@ const LOJA = {
   folgas: [], // outras datas fechadas, ano-mês-dia. Ex.: ['2027-02-08', '2027-02-09']
   abre: '10:00', // a partir desta hora o site envia pedidos
   fecha: '15:00', // a partir desta hora não envia mais
+  talher: 1.5, // preço do talher
   minimo: 20, // pedido mínimo em produtos
   taxaEntrega: 0, // 0 = a loja informa a taxa de cada endereço. Ex.: 5 cobra R$ 5,00 de todos
   papel: 80, // largura da bobina: 80 ou 58 (mm)
 };
-const TALHER = 1.5;
 // Opções das marmitas que o cliente monta. Mudou aqui, muda nos botões do site.
 const SEM_FEIJAO = 'Sem feijão';
 const FEIJOES = ['Mulatinho', 'Macassar', 'Preto', SEM_FEIJAO];
@@ -135,7 +136,7 @@ const RECEBER = [
   { id: 'retirada', nome: 'Retirada no local', sub: 'Sem taxa de entrega' },
 ];
 const PAGAMENTOS = [
-  { id: 'pix', nome: 'Pix', sub: LOJA.pixChave ? 'Paga agora' : 'A loja envia a chave' },
+  { id: 'pix', nome: 'Pix', sub: 'A loja envia a chave' },
   { id: 'dinheiro', nome: 'Dinheiro', sub: 'Ao receber' },
   { id: 'debito', nome: 'Cartão de débito', sub: 'Ao receber' },
   { id: 'credito', nome: 'Cartão de crédito', sub: 'Ao receber' },

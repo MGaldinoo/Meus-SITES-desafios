@@ -45,8 +45,8 @@ const Vitrine = (() => {
     $('prato-tamanhos').innerHTML = [prato.pequeno, prato.medio]
       .filter(Boolean)
       .map((p) => `
-        <button type="button" class="principal" data-ver="${p.id}">
-          <span>Pedir ${p.id[0].toUpperCase()}</span> ${reais(p.preco)}
+        <button type="button" class="principal" data-ver="${p.id}" ${p.esgotado ? 'disabled' : ''}>
+          <span>${p.esgotado ? '' : 'Pedir '}${p.id[0].toUpperCase()}</span> ${p.esgotado ? 'Esgotado' : reais(p.preco)}
         </button>`)
       .join('');
   }
@@ -112,5 +112,5 @@ const Vitrine = (() => {
     document.addEventListener('visibilitychange', roda);
   }
 
-  return { inicia, roda, para };
+  return { inicia, roda, para, redesenha: () => mostra(atual) };
 })();

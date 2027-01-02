@@ -51,6 +51,28 @@ function mostraTela() {
   Vitrine.roda();
 }
 
+/* ---------- Novidades da gestão com a página aberta ---------- */
+
+function mostraMinimo() {
+  $('minimo').textContent = LOJA.minimo ? `Pedido mínimo ${reais(LOJA.minimo)}` : '';
+}
+
+// redesenha preços, esgotados e horário quando algo mudou
+async function confereLoja() {
+  const antes = subtotal();
+  if (!(await Ajustes.atualiza())) return;
+  mostraMinimo();
+  Vitrine.redesenha();
+  Cardapio.redesenha();
+  Pedido.mostraPagamentos();
+  Pedido.desenhaSacola();
+  if (telaAtual === 'produto' && estado.d) Produto.desenha();
+  Pedido.avisaPreco(antes);
+  Horario.confere();
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) confereLoja(); });
+
 addEventListener('hashchange', mostraTela);
 addEventListener('scroll', () => {
   if (telaAtual === 'cardapio' && !$('v-cardapio').hidden) alturaDoCardapio = scrollY;
@@ -60,7 +82,8 @@ addEventListener('scroll', () => {
 
 $('local').textContent = LOJA.local;
 $('rodape-local').textContent = LOJA.local;
-$('minimo').textContent = LOJA.minimo ? `Pedido mínimo ${reais(LOJA.minimo)}` : '';
+
+mostraMinimo();
 
 carrega();
 ligaRedes();

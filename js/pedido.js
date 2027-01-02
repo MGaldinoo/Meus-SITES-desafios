@@ -23,6 +23,7 @@ const Pedido = (() => {
         <article>
           <h3>${seguro(p.nome)}</h3>
           ${detalhes.length ? `<p>${seguro(detalhes.join(', '))}</p>` : ''}
+          ${acabou(item) ? `<p class="erro">${seguro(acabou(item))}: esgotado</p>` : ''}
           ${item.obs.trim() ? `<p><b>Obs.:</b> ${seguro(item.obs)}</p>` : ''}
           <footer>
             <span class="quantidade">
@@ -131,6 +132,8 @@ const Pedido = (() => {
   // devolve [campo, mensagem] do primeiro problema, ou null se está tudo certo
   function problema() {
     if (!estado.cart.length) return ['', 'A sacola está vazia. Escolha algo no cardápio.'];
+    const falta = estado.cart.map(acabou).find(Boolean);
+    if (falta) return ['', `${falta} esgotou. Edite ou remova da sacola para continuar.`];
     if (subtotal() < LOJA.minimo) {
       return ['', `O pedido mínimo é ${reais(LOJA.minimo)}. Faltam ${reais(LOJA.minimo - subtotal())}.`];
     }
@@ -177,6 +180,12 @@ const Pedido = (() => {
 
   async function aoFinalizar(evento) {
     evento.preventDefault();
+
+    // confere se a loja mudou preço ou se algo acabou enquanto o cliente montava o pedido
+    const antes = subtotal();
+    await confereLoja();
+    if (subtotal() !== antes && !estado.cart.some(acabou)) return; // o aviso do valor novo já está na tela
+
     const erro = problema();
     if (erro) {
       const [campo, texto] = erro;
@@ -218,18 +227,30 @@ const Pedido = (() => {
 
   /* ---------- Liga os campos e os botões ---------- */
 
-  function inicia() {
-    const opcoes = (lista, nome, prefixo) => lista
-      .map((opcao) => `
-        <li>
-          <label class="opcao">
-            <input type="radio" name="${nome}" id="${prefixo}-${opcao.id}" value="${opcao.id}">
-            <span>${opcao.nome}<small>${opcao.sub}</small></span>
-          </label>
-        </li>`)
-      .join('');
-    $('receber').innerHTML = opcoes(RECEBER, 'receber', 'rc');
+  const opcoes = (lista, nome, prefixo) => lista
+    .map((opcao) => `
+      <li>
+        <label class="opcao">
+          <input type="radio" name="${nome}" id="${prefixo}-${opcao.id}" value="${opcao.id}">
+          <span>${opcao.nome}<small>${opcao.sub}</small></span>
+        </label>
+      </li>`)
+    .join('');
+
+  // a loja mudou o preço de algo que já está na sacola
+  function avisaPreco(antes) {
+    if (!estado.cart.length || subtotal() === antes) return;
+    $('erro-entrega').textContent = `A loja atualizou os preços: sua sacola passou de ${reais(antes)} para ${reais(subtotal())}. Se estiver tudo certo, toque em Finalizar pedido.`;
+  }
+
+  function mostraPagamentos() {
     $('pagamentos').innerHTML = opcoes(PAGAMENTOS, 'pagamento', 'pg');
+    mostraTroco();
+  }
+
+  function inicia() {
+    $('receber').innerHTML = opcoes(RECEBER, 'receber', 'rc');
+    mostraPagamentos();
     CAMPOS.forEach((campo) => { $(campo).value = estado.form[campo] || ''; });
 
     $('sacola').onclick = aoTocarNaSacola;
@@ -243,5 +264,5 @@ const Pedido = (() => {
     desenhaSacola();
   }
 
-  return { inicia, desenhaSacola, desenhaBarra, problema, recomeca };
+  return { inicia, desenhaSacola, desenhaBarra, problema, recomeca, mostraPagamentos, avisaPreco };
 })();

@@ -106,7 +106,7 @@ const Notinha = (() => {
       campo('MARMITA', comPreco(`${item.q}x ${produto.nome}`, produto.preco * item.q));
       titulo('ACOMPANHA');
       acompanhamentosDe(item)
-        .concat(item.talher === 'sim' ? comPreco('Com talher', TALHER * item.q) : 'Sem talher')
+        .concat(item.talher === 'sim' ? comPreco('Com talher', LOJA.talher * item.q) : 'Sem talher')
         .forEach((a) => texto('- ' + a));
       campo('OBSERVAÇÃO', item.obs.trim() || 'Nenhuma');
     }

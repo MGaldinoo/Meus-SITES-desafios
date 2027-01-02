@@ -23,14 +23,14 @@ const Produto = (() => {
 
   const opcao = (tipo, nome, valor, texto, extra = '') => `
     <label class="opcao">
-      <input type="${tipo}" name="${nome}" value="${seguro(valor)}">
-      <span>${seguro(texto)}${extra ? `<small>+ ${extra}</small>` : ''}</span>
+      <input type="${tipo}" name="${nome}" value="${seguro(valor)}" ${ESGOTADAS.has(valor) ? 'disabled' : ''}>
+      <span>${seguro(texto)}${ESGOTADAS.has(valor) ? '<small>Esgotado</small>' : extra && `<small>+ ${extra}</small>`}</span>
     </label>`;
 
   function opcoesTalher() {
     return grupo('talher', 'Deseja talher?', 'Selecione 1', true,
       opcao('radio', 'talher', 'nao', 'Não, obrigado!') +
-      opcao('radio', 'talher', 'sim', 'Sim, obrigado!', reais(TALHER)));
+      opcao('radio', 'talher', 'sim', 'Sim, obrigado!', reais(LOJA.talher)));
   }
 
   const umaDe = (id, titulo, lista) =>
@@ -51,6 +51,11 @@ const Produto = (() => {
   function desenha() {
     const item = estado.d;
     const p = produtoDe(item.id);
+
+    // o que acabou sai da escolha, para o cliente escolher de novo
+    if (ESGOTADAS.has(item.feijao)) item.feijao = '';
+    if (ESGOTADAS.has(item.arroz)) item.arroz = '';
+    item.acomp = item.acomp.filter((nome) => !ESGOTADAS.has(nome));
 
     $('form-produto').innerHTML = `
       <figure class="${ehMarmita(p) ? '' : 'inteira'}">
@@ -99,9 +104,11 @@ const Produto = (() => {
     const item = estado.d;
     $('q-valor').textContent = item.q;
     $('q-menos').disabled = item.q < 2;
-    $('produto-adiciona').textContent = (item.ed >= 0 ? 'Salvar ' : 'Adicionar ') + reais(precoDe(item) * item.q);
+    const { esgotado } = produtoDe(item.id);
+    $('produto-adiciona').disabled = esgotado;
+    $('produto-adiciona').textContent = esgotado ? 'Esgotado' : (item.ed >= 0 ? 'Salvar ' : 'Adicionar ') + reais(precoDe(item) * item.q);
     document.querySelectorAll('[name=acomp]').forEach((campo) => {
-      campo.disabled = !campo.checked && item.acomp.length >= MAX_ACOMP;
+      campo.disabled = ESGOTADAS.has(campo.value) || (!campo.checked && item.acomp.length >= MAX_ACOMP);
     });
   }
 
@@ -135,7 +142,7 @@ const Produto = (() => {
 
   function aoEnviar(evento) {
     evento.preventDefault();
-    if (!estado.d) return; // toque duplo no botão
+    if (!estado.d || produtoDe(estado.d.id).esgotado) return; // toque duplo no botão, ou acabou
     const erro = problema(estado.d);
     if (erro) {
       const [id, texto] = erro;

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestão | Bella Marmita</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e8772a">
+  <link rel="icon" href="fotos/mini-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/gestao.css">
+</head>
+<body class="gestao">
+
+  <!-- ========== Topo: marca, atalho para o site e saída ========== -->
+  <header class="gestao-topo">
+    <img src="fotos/mini-logo.webp" width="52" height="52" alt="">
+    <h1>Gestão da Bella Marmita</h1>
+    <nav id="atalhos" aria-label="Atalhos" hidden>
+      <a class="botao" href="./" target="_blank" rel="noopener">Ver o site</a>
+      <button type="button" id="sair">Sair</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== Aviso geral: carregando ou sem conexão ========== -->
+    <p class="gestao-aviso" id="aviso" role="status">Carregando...</p>
+
+    <!-- ========== Entrar com a senha ========== -->
+    <section class="acesso" id="s-entrar" aria-labelledby="titulo-entrar" hidden>
+      <h2 id="titulo-entrar">Entrar</h2>
+      <form id="form-entrar">
+        <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
+        <label>Senha
+          <input type="password" id="senha" autocomplete="current-password" required>
+        </label>
+        <p class="erro" id="erro-entrar" role="alert"></p>
+        <button type="submit" class="principal">Entrar</button>
+      </form>
+    </section>
+
+    <!-- ========== Primeiro acesso: abre pelo link e cria a senha ========== -->
+    <section class="acesso" id="s-ativar" aria-labelledby="titulo-ativar" hidden>
+      <h2 id="titulo-ativar">Crie a senha da loja</h2>
+      <p>Use uma senha só daqui, com pelo menos 8 caracteres. Ninguém consegue ver a senha depois.</p>
+      <form id="form-ativar">
+        <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
+        <label>Senha nova
+          <input type="password" id="senha-nova" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label>Repita a senha
+          <input type="password" id="senha-repete" autocomplete="new-password" minlength="8" required>
+        </label>
+        <p class="erro" id="erro-ativar" role="alert"></p>
+        <button type="submit" class="principal">Criar senha e entrar</button>
+      </form>
+    </section>
+
+    <!-- ========== Gestão: tudo que a loja pode mudar no site ========== -->
+    <form id="form-gestao" novalidate hidden>
+
+      <!-- Fechar só hoje: amanhã volta ao normal sozinho -->
+      <section aria-labelledby="titulo-hoje">
+        <h2 id="titulo-hoje">Hoje</h2>
+        <label class="chave">
+          <span>Fechar a loja hoje<small>O site avisa o cliente e não recebe pedidos. Amanhã volta ao normal sozinho.</small></span>
+          <input type="checkbox" role="switch" id="fechar-hoje">
+        </label>
+      </section>
+
+      <!-- Pratos, porções, bebidas e sobremesa: preço, disponível, nome e descrição (montado pelo gestao.js) -->
+      <section aria-labelledby="titulo-cardapio">
+        <h2 id="titulo-cardapio">Cardápio</h2>
+        <p>Desligou, o item aparece como Esgotado no site e ninguém consegue pedir.</p>
+        <section id="itens"></section>
+      </section>
+
+      <!-- Feijões, arrozes e acompanhamentos que o cliente escolhe na marmita -->
+      <section aria-labelledby="titulo-opcoes">
+        <h2 id="titulo-opcoes">Opções da marmita</h2>
+        <section id="opcoes"></section>
+      </section>
+
+      <!-- Dias, horário e datas em que a loja não abre -->
+      <section aria-labelledby="titulo-horario">
+        <h2 id="titulo-horario">Dias e horário</h2>
+        <fieldset class="dias">
+          <legend>Dias que abre</legend>
+          <ul id="dias"></ul>
+        </fieldset>
+        <fieldset class="lado">
+          <legend>Recebe pedidos</legend>
+          <label>Das <input type="time" id="abre" required></label>
+          <label>Até as <input type="time" id="fecha" required></label>
+        </fieldset>
+        <fieldset>
+          <legend>Não abre nestas datas</legend>
+          <p>Feriado nacional já fecha sozinho. Coloque aqui Carnaval, folga e feriado da cidade.</p>
+          <ul class="folgas" id="folgas"></ul>
+          <p class="lado">
+            <input type="date" id="folga-nova" aria-label="Nova data fechada">
+            <button type="button" id="folga-adiciona">Adicionar data</button>
+          </p>
+        </fieldset>
+      </section>
+
+      <!-- Valores gerais do pedido -->
+      <section aria-labelledby="titulo-valores">
+        <h2 id="titulo-valores">Valores do pedido</h2>
+        <fieldset class="lado">
+          <legend>Em reais</legend>
+          <label>Pedido mínimo <input type="text" inputmode="decimal" id="minimo" data-valor></label>
+          <label>Talher <input type="text" inputmode="decimal" id="talher" data-valor></label>
+          <label>Taxa de entrega <input type="text" inputmode="decimal" id="taxaEntrega" data-valor></label>
+        </fieldset>
+        <p>Taxa 0 quer dizer que a loja responde a taxa de cada endereço pelo WhatsApp.</p>
+      </section>
+
+      <!-- Pix: decide para onde vai o dinheiro, então mudar pede a senha de novo -->
+      <section aria-labelledby="titulo-pix">
+        <h2 id="titulo-pix">Pix</h2>
+        <p>Sem chave, o site diz que a loja envia a chave pelo WhatsApp.</p>
+        <label>Chave Pix
+          <input type="text" id="pixChave" maxlength="77" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <small>CPF ou CNPJ só com números, celular com +55, e-mail ou chave aleatória</small>
+        </label>
+        <fieldset class="lado">
+          <legend>Titular da conta</legend>
+          <label>Nome <input type="text" id="pixNome" maxlength="25" autocomplete="off"></label>
+          <label>Cidade <input type="text" id="pixCidade" maxlength="15" autocomplete="off"></label>
+        </fieldset>
+        <label id="linha-senha-pix" hidden>Sua senha, para confirmar a mudança do Pix
+          <input type="password" id="senha-pix" autocomplete="current-password">
+        </label>
+      </section>
+
+      <!-- Barra fixa: aparece quando há algo para salvar -->
+      <footer class="salvar" id="salvar">
+        <p id="situacao" role="status"></p>
+        <button type="button" id="desfazer">Desfazer</button>
+        <button type="submit" class="principal" id="botao-salvar">Salvar no site</button>
+      </footer>
+    </form>
+
+    <!-- ========== Trocar a senha ========== -->
+    <section class="acesso" id="s-senha" aria-labelledby="titulo-senha" hidden>
+      <details>
+        <summary id="titulo-senha">Trocar a senha</summary>
+        <form id="form-senha">
+          <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
+          <label>Senha atual
+            <input type="password" id="troca-atual" autocomplete="current-password" required>
+          </label>
+          <label>Senha nova
+            <input type="password" id="troca-nova" autocomplete="new-password" minlength="8" required>
+          </label>
+          <p class="erro" id="erro-senha" role="alert"></p>
+          <button type="submit">Trocar senha</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <!-- Scripts, na ordem em que um depende do outro -->
+  <script src="js/config.js" defer></script>
+  <script src="js/ajustes.js" defer></script>
+  <script src="js/base.js" defer></script>
+  <script src="js/gestao.js" defer></script>
+</body>
+</html>

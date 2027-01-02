@@ -1,9 +1,13 @@
 [
   "index.html",
+  "gestao.html",
   "css/estilo.css",
+  "css/gestao.css",
+  "js/ajustes.js",
   "js/base.js",
   "js/cardapio.js",
   "js/config.js",
+  "js/gestao.js",
   "js/google.js",
   "js/horario.js",
   "js/lembrete.js",

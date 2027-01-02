@@ -9,7 +9,7 @@
     name: p.nome,
     ...(p.desc && { description: p.desc }),
     image: pagina + FOTO(p.id),
-    offers: { '@type': 'Offer', price: p.preco.toFixed(2), priceCurrency: 'BRL' },
+    offers: { '@type': 'Offer', price: p.preco.toFixed(2), priceCurrency: 'BRL', availability: `https://schema.org/${p.esgotado ? 'SoldOut' : 'InStock'}` },
   });
 
   const loja = {
