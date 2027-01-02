@@ -4,7 +4,7 @@ Site de pedidos da Bella Marmita, em HTML, CSS e JavaScript puros. O cliente mon
 
 ## Gestão
 
-A loja muda preço, nome, descrição, esgotado, dias, horário, pedido mínimo, talher, taxa e Pix em `/gestao`, com senha. Salvou, o site atualiza.
+A loja muda preço, nome, descrição, esgotado, dias, horário, pedido mínimo, talher, taxa e Pix em `/gestao`, com e-mail ou celular e senha. Salvou, o site atualiza.
 
 - `gestao.html`, `css/gestao.css` e `js/gestao.js`: a página
 - `js/ajustes.js`: aplica as mudanças sobre o `config.js`, no site e na gestão

@@ -1,4 +1,4 @@
-// Página de gestão: entrada com senha e gravação do que a loja mudou.
+// Página de gestão: entrada com e-mail ou celular e senha, e gravação do que a loja mudou.
 // O banco guarda tudo, com histórico. O site lê uma cópia pronta no armazenamento, então não depende do banco.
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -53,6 +53,20 @@ async function publica(dados) {
 }
 
 /* ---------- Senha: só o resumo fica no banco, nunca a senha ---------- */
+
+// e-mail em minúsculas ou celular só com DDD e número, para entrar do jeito que a pessoa digitar
+function limpaLogin(valor) {
+  const escrito = typeof valor === 'string' ? valor.trim().toLowerCase().slice(0, 120) : '';
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(escrito)) return escrito;
+  const numeros = escrito.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  return /^[\d\s()+.-]+$/.test(escrito) && /^\d{10,11}$/.test(numeros) ? numeros : '';
+}
+
+function exigeLogin(valor) {
+  const login = limpaLogin(valor);
+  if (!login) throw new Recusa('Confira o e-mail ou o celular com DDD.');
+  return login;
+}
 
 const embaralha = promisify(scrypt);
 const resumo = (texto) => createHash('sha256').update(texto).digest('hex');
@@ -180,7 +194,7 @@ const responde = (dados, status = 200, mais = {}) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...mais },
   });
 
-const acesso = async () => (await sql('select senha, codigo, codigo_ate > now() as vale from gestao_acesso'))[0] || {};
+const acesso = async () => (await sql('select login, senha, codigo, codigo_ate > now() as vale from gestao_acesso'))[0] || {};
 const atual = async () => {
   const [linha] = await sql('select id::int as versao, dados from gestao_ajustes order by id desc limit 1');
   return linha ? { versao: linha.versao, ...linha.dados } : VAZIO;
@@ -192,12 +206,13 @@ function exigeSenhaBoa(senha) {
   }
 }
 
-async function trocaSenha(senha) {
+async function guardaAcesso(login, senha) {
   await sql(
-    'update gestao_acesso set senha = $1, codigo = null, codigo_ate = null where id = 1',
+    'update gestao_acesso set login = $1, senha = $2, codigo = null, codigo_ate = null where id = 1',
+    login,
     await guardaSenha(senha),
   );
-  await sql('delete from gestao_sessoes'); // quem estava dentro com a senha antiga sai
+  await sql('delete from gestao_sessoes'); // quem estava dentro com o acesso antigo sai
   await esqueceTentativas();
   return responde({ ok: true }, 200, { 'set-cookie': await abreSessao() });
 }
@@ -205,22 +220,29 @@ async function trocaSenha(senha) {
 const ACOES = {
   __proto__: null,
 
-  // a tela de entrada pergunta se a senha já foi criada
+  // a tela de entrada pergunta se o acesso já foi criado
   'GET /acesso': async () => responde({ temSenha: Boolean((await acesso()).senha) }),
 
-  // link de primeiro acesso: vale uma vez e tem prazo
-  'POST /ativar': async ({ codigo, senha }) => {
+  // primeiro acesso: o código vale uma vez e tem prazo
+  'POST /criar': async ({ login, senha, codigo }) => {
+    const novo = exigeLogin(login);
     exigeSenhaBoa(senha);
     if (await muitasTentativas()) throw new Recusa('Muitas tentativas. Espere 15 minutos.', 429);
     const { codigo: guardado, vale } = await acesso();
-    const certo = vale && typeof codigo === 'string' && iguais(Buffer.from(resumo(codigo)), Buffer.from(guardado || ''));
-    if (!certo) throw new Recusa('Este link já foi usado ou venceu. Peça outro.', 403);
-    return trocaSenha(senha);
+    const escrito = typeof codigo === 'string' ? codigo.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+    const certo = vale && iguais(Buffer.from(resumo(escrito)), Buffer.from(guardado || ''));
+    if (!certo) throw new Recusa('Código errado ou vencido.', 403);
+    return guardaAcesso(novo, senha);
   },
 
-  'POST /entrar': async ({ senha }) => {
+  'POST /entrar': async ({ login, senha }) => {
     if (await muitasTentativas()) throw new Recusa('Muitas tentativas. Espere 15 minutos.', 429);
-    if (!(await senhaConfere(senha, (await acesso()).senha))) throw new Recusa('Senha errada.', 403);
+    const dono = await acesso();
+    // confere a senha sempre, para a demora não entregar qual dos dois está errado
+    const senhaCerta = await senhaConfere(senha, dono.senha);
+    if (!senhaCerta || limpaLogin(login) !== dono.login) {
+      throw new Recusa('E-mail, celular ou senha não confere.', 403);
+    }
     await esqueceTentativas();
     return responde({ ok: true }, 200, { 'set-cookie': await abreSessao() });
   },
@@ -233,7 +255,7 @@ const ACOES_LOGADO = {
     const dados = await atual();
     // se a cópia do site ficou para trás, publica de novo
     if ((await ajustes())?.versao !== dados.versao) await publica(dados);
-    return responde(dados);
+    return responde({ ...dados, login: (await acesso()).login });
   },
 
   'POST /sair': async (corpo, pedido) => {
@@ -241,11 +263,12 @@ const ACOES_LOGADO = {
     return responde({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   },
 
-  'POST /senha': async ({ atual: antiga, nova }) => {
-    exigeSenhaBoa(nova);
+  'POST /senha': async ({ login, atual: antiga, nova }) => {
+    const novo = exigeLogin(login);
+    if (nova) exigeSenhaBoa(nova);
     if (await muitasTentativas()) throw new Recusa('Muitas tentativas. Espere 15 minutos.', 429);
     if (!(await senhaConfere(antiga, (await acesso()).senha))) throw new Recusa('A senha atual está errada.', 403);
-    return trocaSenha(nova);
+    return guardaAcesso(novo, nova || antiga);
   },
 
   // grava no banco e publica a cópia que o site lê

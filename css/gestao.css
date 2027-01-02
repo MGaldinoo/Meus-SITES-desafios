@@ -17,6 +17,11 @@
   font-size: 22px;
 }
 
+.gestao-topo img {
+  width: 52px;
+  height: 52px;
+}
+
 .gestao-topo nav {
   display: flex;
   gap: 8px;
@@ -87,6 +92,10 @@
 .acesso summary {
   font-weight: 600;
   cursor: pointer;
+}
+
+.acesso .erro:empty {
+  display: none;
 }
 
 .gestao .lado {
@@ -279,4 +288,132 @@
 
 .gestao .salvar .bom {
   color: #7ddc94;
+}
+
+/* ========== Tela de entrada ========== */
+/* Fundo laranja, logo no centro com a fumaça da comida subindo e o quadro de acesso embaixo */
+
+.entrada {
+  display: grid;
+  align-content: center;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  border: 0;
+  /* um prato visto de cima, só com cor: borda, sombra da borda e fundo */
+  background: radial-gradient(
+    circle at 50% 50%,
+    #ee8337 0 270px,
+    #d9691e 271px 274px,
+    #f2914b 275px 345px,
+    #d9691e 346px 350px,
+    var(--laranja) 351px
+  );
+}
+
+.entrada .gestao-topo {
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.gestao-topo .fumaca,
+.gestao-topo img {
+  flex: none;
+}
+
+.fumaca {
+  display: none;
+  fill: none;
+  stroke: #000;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.entrada .fumaca {
+  display: block;
+}
+
+.fumaca path {
+  opacity: 0;
+  animation: fumaca 4s ease-in-out infinite;
+}
+
+.fumaca path:nth-child(2) {
+  animation-delay: -1.4s;
+}
+
+.fumaca path:nth-child(3) {
+  animation-delay: -2.7s;
+}
+
+@keyframes fumaca {
+  0% { opacity: 0; transform: translateY(12px); }
+  45% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.entrada .gestao-topo img {
+  width: 132px;
+  height: 132px;
+  margin-top: 4px;
+}
+
+.entrada .gestao-topo h1 {
+  flex: none;
+  margin: 14px 0 20px;
+  color: #000;
+  font-size: 24px;
+  text-align: center;
+}
+
+.entrada main {
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+}
+
+.entrada .acesso {
+  margin: 0;
+  padding: 26px 22px 24px;
+  border: 0;
+  border-radius: 22px;
+  background: #000;
+}
+
+.entrada .acesso h2 {
+  text-align: center;
+}
+
+.entrada #primeira-vez {
+  text-align: center;
+}
+
+.entrada .principal {
+  min-height: 54px;
+  font-size: 16px;
+}
+
+/* o botão de mostrar fica dentro do campo da senha */
+.campo-senha {
+  position: relative;
+  margin-top: -8px;
+}
+
+.gestao .campo-senha input {
+  padding-right: 100px;
+}
+
+.campo-senha button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  border: 0;
+  color: var(--laranja-claro);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fumaca path {
+    opacity: .8;
+    animation: none;
+  }
 }

@@ -13,8 +13,13 @@
 <body class="gestao">
 
   <!-- ========== Topo: marca, atalho para o site e saída ========== -->
-  <header class="gestao-topo">
-    <img src="fotos/mini-logo.webp" width="52" height="52" alt="">
+  <header class="gestao-topo" id="topo" hidden>
+    <svg class="fumaca" viewBox="0 0 90 46" width="90" height="46" aria-hidden="true">
+      <path d="M21 44c-8-9 8-15 0-24s4-12 2-17"/>
+      <path d="M45 44c-8-9 8-15 0-24s4-12 2-17"/>
+      <path d="M69 44c-8-9 8-15 0-24s4-12 2-17"/>
+    </svg>
+    <img src="fotos/mini-logo.webp" width="132" height="132" alt="">
     <h1>Gestão da Bella Marmita</h1>
     <nav id="atalhos" aria-label="Atalhos" hidden>
       <a class="botao" href="./" target="_blank" rel="noopener">Ver o site</a>
@@ -26,34 +31,25 @@
     <!-- ========== Aviso geral: carregando ou sem conexão ========== -->
     <p class="gestao-aviso" id="aviso" role="status">Carregando...</p>
 
-    <!-- ========== Entrar com a senha ========== -->
+    <!-- ========== Acesso: entrar e, só na primeira vez, criar o acesso. Tudo neste quadro ========== -->
     <section class="acesso" id="s-entrar" aria-labelledby="titulo-entrar" hidden>
       <h2 id="titulo-entrar">Entrar</h2>
-      <p id="sem-senha" hidden>A senha da loja ainda não foi criada. Abra o link de primeiro acesso para criar.</p>
+      <p id="primeira-vez" hidden>Escolha como você vai entrar daqui para frente.</p>
       <form id="form-entrar">
-        <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
-        <label>Senha
+        <label>E-mail ou celular
+          <input type="text" id="login" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" required>
+        </label>
+        <label for="senha">Senha</label>
+        <p class="campo-senha">
           <input type="password" id="senha" autocomplete="current-password" required>
+          <button type="button" id="ver-senha" aria-pressed="false" aria-controls="senha">Mostrar</button>
+        </p>
+        <label id="linha-codigo" hidden>Código de primeiro acesso
+          <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
+          <small>Só nesta vez, para ninguém criar o acesso no seu lugar.</small>
         </label>
         <p class="erro" id="erro-entrar" role="alert"></p>
-        <button type="submit" class="principal">Entrar</button>
-      </form>
-    </section>
-
-    <!-- ========== Primeiro acesso: abre pelo link e cria a senha ========== -->
-    <section class="acesso" id="s-ativar" aria-labelledby="titulo-ativar" hidden>
-      <h2 id="titulo-ativar">Crie a senha da loja</h2>
-      <p>Use uma senha só daqui, com pelo menos 8 caracteres. Ninguém consegue ver a senha depois.</p>
-      <form id="form-ativar">
-        <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
-        <label>Senha nova
-          <input type="password" id="senha-nova" autocomplete="new-password" minlength="8" required>
-        </label>
-        <label>Repita a senha
-          <input type="password" id="senha-repete" autocomplete="new-password" minlength="8" required>
-        </label>
-        <p class="erro" id="erro-ativar" role="alert"></p>
-        <button type="submit" class="principal">Criar senha e entrar</button>
+        <button type="submit" class="principal" id="botao-entrar">Entrar</button>
       </form>
     </section>
 
@@ -143,20 +139,23 @@
       </footer>
     </form>
 
-    <!-- ========== Trocar a senha ========== -->
+    <!-- ========== Mudar o e-mail, o celular ou a senha de entrada ========== -->
     <section class="acesso" id="s-senha" aria-labelledby="titulo-senha" hidden>
       <details>
-        <summary id="titulo-senha">Trocar a senha</summary>
+        <summary id="titulo-senha">Mudar meu acesso</summary>
         <form id="form-senha">
-          <input type="text" name="usuario" value="Bella Marmita" autocomplete="username" hidden>
+          <label>E-mail ou celular
+            <input type="text" id="troca-login" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" required>
+          </label>
           <label>Senha atual
             <input type="password" id="troca-atual" autocomplete="current-password" required>
           </label>
           <label>Senha nova
-            <input type="password" id="troca-nova" autocomplete="new-password" minlength="8" required>
+            <input type="password" id="troca-nova" autocomplete="new-password" minlength="8">
+            <small>Deixe em branco para continuar com a mesma.</small>
           </label>
           <p class="erro" id="erro-senha" role="alert"></p>
-          <button type="submit">Trocar senha</button>
+          <button type="submit">Salvar meu acesso</button>
         </form>
       </details>
     </section>

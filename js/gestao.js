@@ -1,13 +1,14 @@
-// Página de gestão: entra com a senha, mostra o que está no site e salva as mudanças.
+// Página de gestão: entra com e-mail ou celular e senha, mostra o que está no site e salva as mudanças.
 
 const Gestao = (() => {
   const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const VALORES = ['minimo', 'talher', 'taxaEntrega'];
   const PIX = ['pixChave', 'pixNome', 'pixCidade'];
-  const PARTES = ['aviso', 's-entrar', 's-ativar', 'form-gestao', 's-senha', 'atalhos'];
+  const PARTES = ['topo', 'aviso', 's-entrar', 'form-gestao', 's-senha', 'atalhos'];
 
   let salvo = null; // o que está no site agora
   let folgas = [];
+  let primeiraVez = false; // ainda não existe acesso: o mesmo quadro cria
 
   /* ---------- Conversa com o servidor ---------- */
 
@@ -30,15 +31,28 @@ const Gestao = (() => {
 
   function mostra(...partes) {
     for (const id of PARTES) $(id).hidden = !partes.includes(id);
+    document.body.classList.toggle('entrada', partes.includes('s-entrar'));
   }
 
   async function mostraEntrada() {
-    mostra('s-entrar');
     const { temSenha } = await pede('GET', '/acesso').catch(() => ({ temSenha: true }));
-    $('sem-senha').hidden = temSenha;
+    primeiraVez = !temSenha;
+    $('titulo-entrar').textContent = primeiraVez ? 'Crie seu acesso' : 'Entrar';
+    $('botao-entrar').textContent = primeiraVez ? 'Criar acesso e entrar' : 'Entrar';
+    $('primeira-vez').hidden = $('linha-codigo').hidden = temSenha;
+    $('codigo').required = primeiraVez;
+    $('senha').autocomplete = primeiraVez ? 'new-password' : 'current-password';
+    mostraSenha(false);
+    mostra('topo', 's-entrar');
   }
 
-  const mostraGestao = () => mostra('form-gestao', 's-senha', 'atalhos');
+  const mostraGestao = () => mostra('topo', 'form-gestao', 's-senha', 'atalhos');
+
+  function mostraSenha(visivel) {
+    $('senha').type = visivel ? 'text' : 'password';
+    $('ver-senha').textContent = visivel ? 'Esconder' : 'Mostrar';
+    $('ver-senha').setAttribute('aria-pressed', visivel);
+  }
 
   /* ---------- Desenho dos campos ---------- */
 
@@ -250,7 +264,9 @@ const Gestao = (() => {
   async function abre() {
     mostra('aviso');
     try {
-      salvo = await pede('GET');
+      const { login, ...dados } = await pede('GET');
+      salvo = dados;
+      $('troca-login').value = login;
       Ajustes.aplica(salvo);
       desenha();
       mostraGestao();
@@ -260,7 +276,7 @@ const Gestao = (() => {
     }
   }
 
-  // liga um formulário de senha: mostra o erro embaixo e, se der certo, abre a gestão
+  // liga um formulário de acesso: mostra o erro embaixo e, se der certo, abre a gestão
   function ligaFormulario(nome, envia) {
     $('form-' + nome).onsubmit = async (evento) => {
       evento.preventDefault();
@@ -281,17 +297,18 @@ const Gestao = (() => {
   /* ---------- Liga os botões ---------- */
 
   function inicia() {
-    // o código do link sai da barra de endereço assim que a página abre
-    const codigo = location.hash.match(/^#ativar=([\w-]+)$/)?.[1];
-    if (codigo) history.replaceState(null, '', location.pathname);
-
-    ligaFormulario('entrar', () => pede('POST', '/entrar', { senha: $('senha').value }));
-    ligaFormulario('ativar', () => {
-      if ($('senha-nova').value !== $('senha-repete').value) throw new Error('As duas senhas estão diferentes.');
-      return pede('POST', '/ativar', { codigo, senha: $('senha-nova').value });
-    });
+    ligaFormulario('entrar', () => pede('POST', primeiraVez ? '/criar' : '/entrar', {
+      login: $('login').value,
+      senha: $('senha').value,
+      codigo: $('codigo').value,
+    }));
+    $('ver-senha').onclick = () => mostraSenha($('senha').type === 'password');
     ligaFormulario('senha', async () => {
-      await pede('POST', '/senha', { atual: $('troca-atual').value, nova: $('troca-nova').value });
+      await pede('POST', '/senha', {
+        login: $('troca-login').value,
+        atual: $('troca-atual').value,
+        nova: $('troca-nova').value,
+      });
       document.querySelector('#s-senha details').open = false;
     });
 
@@ -318,8 +335,7 @@ const Gestao = (() => {
       if (!$('form-gestao').hidden && conta(junta())) evento.preventDefault();
     });
 
-    if (codigo) mostra('s-ativar');
-    else abre();
+    abre();
   }
 
   return { inicia };
