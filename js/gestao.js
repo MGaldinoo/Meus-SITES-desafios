@@ -32,6 +32,12 @@ const Gestao = (() => {
     for (const id of PARTES) $(id).hidden = !partes.includes(id);
   }
 
+  async function mostraEntrada() {
+    mostra('s-entrar');
+    const { temSenha } = await pede('GET', '/acesso').catch(() => ({ temSenha: true }));
+    $('sem-senha').hidden = temSenha;
+  }
+
   const mostraGestao = () => mostra('form-gestao', 's-senha', 'atalhos');
 
   /* ---------- Desenho dos campos ---------- */
@@ -233,7 +239,7 @@ const Gestao = (() => {
       desenha();
       diz('Pronto! O site já está atualizado.', 'bom');
     } catch (falha) {
-      if (falha.status === 401) return mostra('s-entrar');
+      if (falha.status === 401) return mostraEntrada();
       $('botao-salvar').disabled = false;
       diz(falha.message, 'ruim');
     }
@@ -249,7 +255,7 @@ const Gestao = (() => {
       desenha();
       mostraGestao();
     } catch (falha) {
-      if (falha.status === 401) return mostra('s-entrar');
+      if (falha.status === 401) return mostraEntrada();
       $('aviso').textContent = falha.message;
     }
   }
@@ -291,7 +297,7 @@ const Gestao = (() => {
 
     $('sair').onclick = async () => {
       await pede('POST', '/sair').catch(() => null);
-      mostra('s-entrar');
+      mostraEntrada();
     };
     $('form-gestao').addEventListener('input', aoMudar);
     $('form-gestao').addEventListener('submit', aoSalvar);

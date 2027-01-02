@@ -205,6 +205,9 @@ async function trocaSenha(senha) {
 const ACOES = {
   __proto__: null,
 
+  // a tela de entrada pergunta se a senha já foi criada
+  'GET /acesso': async () => responde({ temSenha: Boolean((await acesso()).senha) }),
+
   // link de primeiro acesso: vale uma vez e tem prazo
   'POST /ativar': async ({ codigo, senha }) => {
     exigeSenhaBoa(senha);
